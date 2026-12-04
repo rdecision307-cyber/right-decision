@@ -48,15 +48,15 @@ class AuditHardeningTests(unittest.TestCase):
                 "/api/decisions",
                 json={
                     "title": "اختيار فرع أكتوبر",
-                    "options": ["فرع مرتفع التكلفة", "فرع ضمن الميزانية"],
-                    "criteria": [
-                        {"id": "cost", "name": "التكلفة", "weight": 0.5, "higher_is_better": False, "hard_max": 100000},
-                        {"id": "roi", "name": "العائد", "weight": 0.5, "higher_is_better": True},
+                    "question": "أي فرع يحقق الميزانية؟",
+                    "options": [
+                        {"name": "فرع مرتفع التكلفة", "scores": {"التكلفة": 250000, "العائد": 95}},
+                        {"name": "فرع ضمن الميزانية", "scores": {"التكلفة": 80000, "العائد": 75}},
                     ],
-                    "scores": {
-                        "فرع مرتفع التكلفة": {"cost": 250000, "roi": 95},
-                        "فرع ضمن الميزانية": {"cost": 80000, "roi": 75},
-                    },
+                    "criteria": [
+                        {"name": "التكلفة", "weight": 0.5, "higher_is_better": False, "hard_max": 100000},
+                        {"name": "العائد", "weight": 0.5, "higher_is_better": True},
+                    ],
                 },
             )
             self.assertIn(created.status_code, (200, 201))

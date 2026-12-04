@@ -1,3 +1,5 @@
+from dataclasses import replace
+from app.config import settings as _real_settings
 from unittest.mock import patch
 import sqlite3
 import tempfile
@@ -123,8 +125,7 @@ class PlatformComprehensiveTests(unittest.TestCase):
             self.assertEqual(scen.status_code, 200)
             self.assertEqual(len(scen.json()["twin"]["scenarios"]), 1)
 
-    @patch("app.geo.settings.geo_provider", "none")
-    @patch("app.geo.settings.geo_provider", "none")
+    @patch("app.main.settings", replace(_real_settings, geo_provider="none"))
     def test_twin_persistence_locations_and_restart_survival(self):
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / "persist.sqlite3"
@@ -172,10 +173,7 @@ class PlatformComprehensiveTests(unittest.TestCase):
             mem = c2.get("/api/decisions/memory/patterns").json()
             self.assertEqual(mem["decisions_with_outcomes"], 1)
 
-    @patch("app.ai.settings.ai_api_key", "")
-    @patch("app.ai.settings.ai_provider", "none")
-    @patch("app.ai.settings.ai_api_key", "")
-    @patch("app.ai.settings.ai_provider", "none")
+    @patch("app.ai.settings", replace(_real_settings, ai_api_key="", ai_provider="none"))
     def test_ai_honest_unconfigured_and_partial_failure_isolation(self):
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / "ai.sqlite3"
