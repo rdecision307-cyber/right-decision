@@ -1,3 +1,4 @@
+from typing import Optional
 from app.twin import append_history
 from app.feasibility import FeasibilityReport, FinancialInputs, calculate_feasibility
 """FastAPI application entrypoint for RIGHT DECISION."""
