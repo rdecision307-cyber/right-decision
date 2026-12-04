@@ -1,6 +1,8 @@
 """Application metadata and configuration settings."""
 
-from dataclasses import dataclass
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -13,6 +15,39 @@ class AppSettings:
     docs_url: str = "/docs"
     redoc_url: str = "/redoc"
     openapi_url: str = "/openapi.json"
+    database_path: Path = field(
+        default_factory=lambda: Path(
+            os.environ.get(
+                "RIGHT_DECISION_DB_PATH",
+                str(Path(__file__).resolve().parents[1] / "data" / "decisions.sqlite3"),
+            )
+        )
+    )
+    cors_origins: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            origin.strip()
+            for origin in os.environ.get(
+                "RIGHT_DECISION_CORS_ORIGINS",
+                "http://localhost:3000,http://127.0.0.1:3000",
+            ).split(",")
+            if origin.strip()
+        )
+    )
+    ai_provider: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_PROVIDER", "none"))
+    ai_model: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_MODEL", ""))
+    ai_base_url: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_BASE_URL", ""))
+    ai_api_key: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_API_KEY", ""))
+    require_auth: bool = field(
+        default_factory=lambda: os.environ.get("RIGHT_DECISION_REQUIRE_AUTH", "false").strip().lower()
+        in {"1", "true", "yes", "on"}
+    )
+    rate_limit_per_min: int = field(
+        default_factory=lambda: max(10, int(os.environ.get("RIGHT_DECISION_RATE_LIMIT_PER_MIN", "120")))
+    )
+    geo_provider: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_GEO_PROVIDER", "none"))
+    geo_user_agent: str = field(
+        default_factory=lambda: os.environ.get("RIGHT_DECISION_GEO_USER_AGENT", "right-decision-app/0.1")
+    )
 
 
 settings = AppSettings()

@@ -13,8 +13,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Root-only. A bare lib/ pattern also ignores frontend/src/lib/.
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -52,6 +53,7 @@ logs/
 *.log
 tmp/
 temp/
+backend/data/
 
 # OS & editor files
 .DS_Store
