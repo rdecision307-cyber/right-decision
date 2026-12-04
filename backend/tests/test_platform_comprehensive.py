@@ -1,5 +1,5 @@
 from unittest.mock import patch
-﻿import sqlite3
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
