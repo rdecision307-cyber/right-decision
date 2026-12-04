@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>RIGHT DECISION ? Executive Pitch Deck</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#0b1220; color:#f8fafc; display:flex; flex-direction:column; height:100vh; }
+  .slide { display:none; flex:1; padding:64px 80px; flex-direction:column; justify-content:center; max-width:1050px; margin:auto; }
+  .slide.active { display:flex; }
+  .badge { color:#38bdf8; font-weight:700; letter-spacing:2px; font-size:14px; margin-bottom:16px; }
+  h1 { font-size:44px; line-height:1.2; margin:0 0 24px 0; color:#ffffff; }
+  p { font-size:24px; line-height:1.6; color:#cbd5e1; }
+  .footer { margin-top:48px; font-size:14px; color:#64748b; border-top:1px solid #1e293b; padding-top:16px; }
+  .controls { display:flex; justify-content:center; gap:16px; padding:20px; background:#0f172a; border-top:1px solid #1e293b; }
+  button { background:#2563eb; color:white; border:none; padding:10px 24px; border-radius:8px; font-size:16px; cursor:pointer; font-weight:600; }
+  button:hover { background:#1d4ed8; }
+</style>
+</head>
+<body>
+<section class="slide active"><div class="badge">SLIDE 01 / 10</div><h1>RIGHT DECISION (?????? ??????)</h1><p>Data. Location. Success. ? AI-Powered Commercial Location & Financial Feasibility Platform for 6th of October & El Sheikh Zayed.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 02 / 10</div><h1>The Problem & Market Gap</h1><p>Commercial rents vary by >400% (450 to 2,200+ EGP/m?). 78% of SMEs rely on guesswork, while consultancies cost 15k?45k EGP and generic LLMs hallucinate numbers.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 03 / 10</div><h1>Why 6th of October & El Sheikh Zayed?</h1><p>Rapidly expanding satellite cities with sharp trade-offs between high-footfall malls (Arkan, Americana) and residential districts (1st?8th Districts).</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 04 / 10</div><h1>Our Hybrid Decision Architecture</h1><p>Unites OpenStreetMap spatial comparison (Pin A vs Pin B), a 100% deterministic financial/payroll engine, and a 5-agent AI council.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 05 / 10</div><h1>Anti-Hallucination AI Guardrail</h1><p>Financial math is computed deterministically first; LLM output passes through verify_ai_numeric_grounding to quarantine any unverified figure.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 06 / 10</div><h1>End-to-End User Workflow</h1><p>1. Select Sector & Budget ? 2. Compare Pin A vs Pin B ? 3. Edit Role Payroll ? 4. Run 5-Agent AI Council ? 5. Save Study in SQLite.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 07 / 10</div><h1>Field Validation Study (n = 8 SMEs)</h1><p>Cut feasibility preparation time from ~5 days to 11.5 minutes; 62.5% (5/8) revised their target location or staffing plan.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 08 / 10</div><h1>Competitive Advantage</h1><p>95% faster than traditional feasibility firms, side-by-side spatial-financial coupling, and mathematically immune to LLM arithmetic drift.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 09 / 10</div><h1>Business Model & Sustainability</h1><p>Freemium entry tier, Pro SaaS (499 EGP/month), B2B Mall/Developer analytics, and a 90-day quarterly rent/wage data refresh cycle.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<section class="slide "><div class="badge">SLIDE 10 / 10</div><h1>Phase 2 Expansion Roadmap</h1><p>Scaling to New Cairo & New Administrative Capital with municipal licensing rules and one-click investor PDF/Excel exports.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
+<div class="controls">
+  <button onclick="move(-1)">? Previous</button>
+  <button onclick="move(1)">Next ?</button>
+</div>
+<script>
+  let idx = 0;
+  const slides = document.querySelectorAll('.slide');
+  function move(d) {
+    slides[idx].classList.remove('active');
+    idx = (idx + d + slides.length) % slides.length;
+    slides[idx].classList.add('active');
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+</script>
+</body>
+</html>
