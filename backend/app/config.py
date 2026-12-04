@@ -49,6 +49,7 @@ class AppSettings:
             if origin.strip()
         )
     )
+    cookie_samesite: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_COOKIE_SAMESITE", "lax").lower())
     ai_provider: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_PROVIDER", "none"))
     ai_model: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_MODEL", ""))
     ai_base_url: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_BASE_URL", ""))

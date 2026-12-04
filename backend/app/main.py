@@ -4,7 +4,7 @@ from app.feasibility import FeasibilityReport, FinancialInputs, calculate_feasib
 """FastAPI application entrypoint for RIGHT DECISION."""
 
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from pathlib import Path
 from uuid import uuid4
 
@@ -140,16 +140,19 @@ def create_app(
         allow_headers=["Content-Type", "Authorization"],
     )
 
-    rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+    MAX_TRACKED_HOSTS = 5000
+    rate_buckets: OrderedDict[str, deque[float]] = OrderedDict()
 
     @application.middleware("http")
     async def rate_limit_middleware(request: Request, call_next):
         client_host = request.client.host if request.client else "unknown"
         now = time.monotonic()
-        if len(rate_buckets) > 10000:
-            stale_hosts = [h for h, q in rate_buckets.items() if not q or now - q[-1] > 60.0]
-            for h in stale_hosts:
-                del rate_buckets[h]
+        if client_host in rate_buckets:
+            rate_buckets.move_to_end(client_host)
+        else:
+            if len(rate_buckets) >= MAX_TRACKED_HOSTS:
+                rate_buckets.popitem(last=False)
+            rate_buckets[client_host] = deque()
         bucket = rate_buckets[client_host]
         while bucket and now - bucket[0] > 60.0:
             bucket.popleft()
@@ -200,7 +203,7 @@ def create_app(
             key="rd_session",
             value=auth_result.token,
             httponly=True,
-            samesite="lax",
+            samesite=settings.cookie_samesite,
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
@@ -215,7 +218,7 @@ def create_app(
             key="rd_session",
             value=auth_result.token,
             httponly=True,
-            samesite="lax",
+            samesite=settings.cookie_samesite,
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )

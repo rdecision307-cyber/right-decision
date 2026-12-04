@@ -282,8 +282,7 @@ def create_decision(
 
 def _owner_clause(owner_id: str | None) -> tuple[str, tuple]:
     if owner_id is None:
-        owner_id = '__anonymous_isolated__'
-        return "", ()
+        return " AND owner_id IS NULL", ()
     return " AND owner_id = ?", (owner_id,)
 
 

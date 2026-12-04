@@ -18,6 +18,7 @@ class AlternativeInsight(BaseModel):
     weaknesses: list[str] = Field(default_factory=list)
     missing_criteria: list[str] = Field(default_factory=list)
     failed_constraints: list[str] = Field(default_factory=list)
+    soft_constraint_warnings: list[str] = Field(default_factory=list)
     evidence_count: int = 0
     risk_count: int = 0
 
@@ -196,6 +197,7 @@ def analyze_decision(decision: DecisionRecord) -> DecisionIntelligenceReport:
                 weaknesses=weaknesses,
                 missing_criteria=missing,
                 failed_constraints=failed_constraints,
+                soft_constraint_warnings=soft_constraint_warnings,
                 evidence_count=ev_count,
                 risk_count=rk_count,
             )

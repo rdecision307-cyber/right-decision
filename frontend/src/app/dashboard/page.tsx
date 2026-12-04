@@ -14,7 +14,7 @@ import {
   getDistanceKm,
   type StaffRole,
 } from "../../lib/octoberZayedData";
-import { createSavedDecision, getSavedDecisions, type Decision } from "../../lib/decisions";
+import { createSavedDecision, getSavedDecisions, saveDecisionTwin, type Decision } from "../../lib/decisions";
 
 interface AgentFindingItem {
   agent_role: string;
@@ -314,31 +314,52 @@ export default function DashboardWorkspacePage() {
       : `Feasibility & location comparison (${resultA.location.nameEn} vs ${resultB.location.nameEn}) with ${budgetEgp.toLocaleString()} EGP budget`;
     const context = `Startup Cost: ${primaryResult.totalStartupCostEgp} EGP | Monthly Net Profit: ${primaryResult.netMonthlyProfitEgp} EGP | ROI: ${primaryResult.annualRoiPercent}% | Payroll: ${primaryResult.totalMonthlyPayrollEgp} EGP | Budget: ${budgetEgp} EGP | Area: ${areaSqm} sqm | Rent: ${primaryResult.monthlyRentEgp} EGP | Revenue: ${primaryResult.expectedMonthlyRevenueEgp} EGP`;
 
-    if (typeof window !== "undefined") {
-      try {
-        const existing = JSON.parse(window.localStorage.getItem("rd_local_studies_v1") || "[]");
-        window.localStorage.setItem(
-          "rd_local_studies_v1",
-          JSON.stringify([{ title, question, context, ...fullPayload }, ...existing].slice(0, 25))
-        );
-      } catch {
-        // ignore storage quota error
-      }
-    }
-
     try {
       const created = await createSavedDecision({ title, question, context });
-      setSavedStudies((prev) => [created, ...prev]);
+      const enriched = await saveDecisionTwin(created.id, {
+        ...created.twin,
+        business_profile: {
+          business_name: title,
+          sector: sectorId,
+          stage: "launching",
+          target_budget_egp: budgetEgp,
+          monthly_revenue_target_egp: primaryResult.expectedMonthlyRevenueEgp,
+          notes: JSON.stringify(fullPayload),
+        },
+      });
+      setSavedStudies((prev) => [enriched, ...prev.filter((item) => item.id !== enriched.id)]);
+      if (typeof window !== "undefined") {
+        try {
+          const existing = JSON.parse(window.localStorage.getItem("rd_local_studies_v1") || "[]");
+          window.localStorage.setItem(
+            "rd_local_studies_v1",
+            JSON.stringify([{ id: enriched.id, title, question, context, ...fullPayload }, ...existing].slice(0, 25))
+          );
+        } catch {
+          // ignore storage quota error
+        }
+      }
       setSaveBanner(
         isAr
-          ? "تم حفظ الدراسة كاملة في قاعدة البيانات ونسخة احتياطية محلية بنجاح!"
-          : "Full study saved to database and local backup!"
+          ? "تم حفظ الدراسة كاملة بجميع تفاصيلها المالية والمكانية في قاعدة البيانات!"
+          : "Full study with financial and location details committed to database!"
       );
     } catch {
+      if (typeof window !== "undefined") {
+        try {
+          const existing = JSON.parse(window.localStorage.getItem("rd_local_studies_v1") || "[]");
+          window.localStorage.setItem(
+            "rd_local_studies_v1",
+            JSON.stringify([{ title, question, context, ...fullPayload, pendingSync: true }, ...existing].slice(0, 25))
+          );
+        } catch {
+          // ignore storage quota error
+        }
+      }
       setSaveBanner(
         isAr
-          ? "تم حفظ نسخة احتياطية محلية في المتصفح (تعذر الوصول للخادم السحابي حالياً)."
-          : "Saved local browser backup (backend database unreachable)."
+          ? "تعذر تأكيد الحفظ على الخادم؛ تم حفظ نسخة محلية مؤقتة في المتصفح لحين عودة الاتصال."
+          : "Server commit unconfirmed; saved temporary local browser draft until connection resumes."
       );
     } finally {
       setSavingStudy(false);
