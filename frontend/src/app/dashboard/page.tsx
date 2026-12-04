@@ -264,14 +264,22 @@ export default function DashboardWorkspacePage() {
           compareSummary,
         }),
       });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      if (resp.status === 401) {
+        throw new Error(isAr ? "انتهت الجلسة أو لم يتم تسجيل الدخول. يرجى تسجيل الدخول أولاً من صفحة الدخول." : "Session expired or not signed in. Please log in first.");
+      }
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => "");
+        throw new Error(`HTTP ${resp.status}${errBody ? `: ${errBody}` : ""}`);
+      }
       const data: MultiAgentResponse = await resp.json();
       setAiResult(data);
-    } catch {
+    } catch (err) {
       setAiError(
-        isAr
-          ? "تعذر الاتصال بخادم FastAPI. تأكد من تشغيل الـ Backend على المنفذ 8000."
-          : "Could not reach FastAPI backend on port 8000."
+        err instanceof Error && err.message
+          ? err.message
+          : isAr
+            ? "تعذر الاتصال بخادم FastAPI. تأكد من تشغيل الـ Backend على المنفذ 8000."
+            : "Could not reach FastAPI backend on port 8000."
       );
     } finally {
       setAiLoading(false);

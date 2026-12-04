@@ -105,7 +105,7 @@ class WorkspaceMultiAgentRequest(BaseModel):
     totalMonthlyPayrollEgp: float = Field(default=0, ge=0, le=100_000_000)
     monthlyRentEgp: float = Field(default=0, ge=0, le=100_000_000)
     netMonthlyProfitEgp: float = Field(default=0, ge=-500_000_000, le=500_000_000)
-    breakEvenMonths: Optional[int] = Field(default=None, ge=1, le=240)
+    breakEvenMonths: Optional[float] = Field(default=None, ge=0, le=240)
     annualRoiPercent: float = Field(default=0, ge=-1000, le=10000)
     locationFitScore: int = Field(default=75, ge=0, le=100)
     competitionIndex: int = Field(default=65, ge=0, le=100)
