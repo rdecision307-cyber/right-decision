@@ -366,7 +366,7 @@ export default function DashboardWorkspacePage() {
             </Link>
           </div>
         </div>
-      <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">مؤشرات السوق: نموذج استرشادي 2026-Q4 + OSM</span><button type="button" onClick={async () => { await logoutAccount(); window.location.href = "/login"; }} className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300">تسجيل الخروج</button></div>
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">مؤشرات السوق: نموذج استرشادي 2026-Q4 + OSM</span><button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); router.push("/login"); }} className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300">تسجيل الخروج</button></div>
 </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">

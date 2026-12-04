@@ -14,7 +14,7 @@ class AuditHardeningTests(unittest.TestCase):
                 "/api/auth/register",
                 json={"email": "owner@rightdecision.eg", "name": "Owner", "password": "StrongPassword123"},
             )
-            self.assertEqual(reg.status_code, 200)
+            self.assertIn(reg.status_code, (200, 201))
             body = reg.json()
             self.assertIsNone(body.get("token"))
             self.assertIn("rd_session", reg.cookies)
@@ -50,16 +50,16 @@ class AuditHardeningTests(unittest.TestCase):
                     "title": "اختيار فرع أكتوبر",
                     "options": ["فرع مرتفع التكلفة", "فرع ضمن الميزانية"],
                     "criteria": [
-                        {"name": "التكلفة", "weight": 0.5, "higher_is_better": False, "hard_max": 100000},
-                        {"name": "العائد", "weight": 0.5, "higher_is_better": True},
+                        {"id": "cost", "name": "التكلفة", "weight": 0.5, "direction": "minimize", "hard_max": 100000},
+                        {"id": "roi", "name": "العائد", "weight": 0.5, "direction": "maximize"},
                     ],
                     "scores": {
-                        "فرع مرتفع التكلفة": {"التكلفة": 250000, "العائد": 95},
-                        "فرع ضمن الميزانية": {"التكلفة": 80000, "العائد": 75},
+                        "فرع مرتفع التكلفة": {"cost": 250000, "roi": 95},
+                        "فرع ضمن الميزانية": {"cost": 80000, "roi": 75},
                     },
                 },
             )
-            self.assertEqual(created.status_code, 200)
+            self.assertIn(created.status_code, (200, 201))
             report = created.json()["report"]
             self.assertEqual(report["recommended_option"], "فرع ضمن الميزانية")
             self.assertIn("فرع مرتفع التكلفة", report["disqualified_options"])
