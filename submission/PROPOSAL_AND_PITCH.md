@@ -15,7 +15,7 @@ Small and medium enterprises (SMEs) launching commercial venues in rapidly expan
 ## 2. 10-Slide Executive Pitch Deck
 1. **Slide 1 - Title:** RIGHT DECISION (القرار الصائب) - *Data. Location. Success.* AI-Powered Commercial Location & Financial Feasibility Intelligence.
 2. **Slide 2 - The Problem:** Over 400% rent variance across October & Zayed districts causes SME founders to misallocate capital when relying on guesswork.
-3. **Slide 3 - Why 6th of October & El Sheikh Zayed?** High urban growth, diverse commercial corridors, and sharp trade-offs between high-footfall malls and neighborhood districts.
+3. **Slide 3 - Why 6th of October & El Sheikh Zayed-** High urban growth, diverse commercial corridors, and sharp trade-offs between high-footfall malls and neighborhood districts.
 4. **Slide 4 - Our Solution:** A bilingual (Arabic RTL / English LTR) decision platform uniting interactive OpenStreetMap comparison (**Pin A vs Pin B**), deterministic financial modeling, and an anti-hallucination Multi-Agent AI Council.
 5. **Slide 5 - Core Technical Innovation:** Strict separation between **100% deterministic financial math** and **LLM strategic advisory**, protected by programmatic numeric grounding (`verify_ai_numeric_grounding`).
 6. **Slide 6 - Live Product Workflow:** Select Sector & Budget -> Compare Pin A vs Pin B on Map -> Customize Role-by-Role Payroll -> Run 5-Agent AI Council -> Persist Study in SQLite.
