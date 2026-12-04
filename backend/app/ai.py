@@ -94,6 +94,47 @@ class OpenAICompatibleProvider:
         self.timeout = timeout
 
     def analyze(self, request: dict) -> dict:
+        sys_prompt = (
+            f"You are {request['agent_role']}, a senior business decision advisor on the RIGHT DECISION platform. "
+            f"{request['instruction']} "
+            "CRITICAL GROUNDING RULE: Never fabricate financial numbers, market statistics, or external citations. "
+            "Reference only numbers explicitly present in deterministic_feasibility, deterministic_report, or business_profile. "
+            "Respond in the same primary language used in the decision title/question (Arabic if Arabic, English if English). "
+            "Return strict JSON with keys: summary (string), key_points (string[]), "
+            "facts (string[]), assumptions (string[])."
+        )
+        user_content = json.dumps(request["context"], ensure_ascii=False)
+
+        if "generativelanguage.googleapis.com" in self.base_url or self.api_key.startswith("AQ."):
+            if self.api_key.startswith("AQ."):
+                endpoint = f"https://aiplatform.googleapis.com/v1/publishers/google/models/{self.model}:generateContent?key={self.api_key}"
+            else:
+                endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+            payload = {
+                "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_content}]}],
+                "generationConfig": {
+                    "temperature": 0.2,
+                    "responseMimeType": "application/json",
+                },
+            }
+            http_req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(http_req, timeout=self.timeout) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                raise RuntimeError(f"AI provider returned HTTP {exc.code}.") from exc
+            except Exception as exc:
+                raise RuntimeError("AI provider request failed.") from exc
+
+            content = raw["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(content)
+
         endpoint = f"{self.base_url}/chat/completions"
         payload = {
             "model": self.model,
@@ -121,6 +162,7 @@ class OpenAICompatibleProvider:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {self.api_key}",
+                "User-Agent": "RightDecision-Backend/1.0",
             },
             method="POST",
         )
