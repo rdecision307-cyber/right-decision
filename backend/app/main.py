@@ -158,7 +158,7 @@ def create_app(
         return await call_next(request)
 
     def resolve_owner_id(request: Request) -> str | None:
-        token = None
+        token = _extract_token(request)
         user = get_user_by_token(token, active_database_path) if token else None
         if auth_required and user is None:
             raise HTTPException(status_code=401, detail="Authentication required.")
@@ -214,14 +214,14 @@ def create_app(
 
     @application.post("/api/auth/logout", status_code=204, tags=["Auth"])
     def post_logout(request: Request, response: Response) -> None:
-        token = None
+        token = _extract_token(request)
         if token:
             revoke_session(token, active_database_path)
         response.delete_cookie("rd_session")
 
     @application.get("/api/auth/me", response_model=UserPublic, tags=["Auth"])
     def get_me(request: Request) -> UserPublic:
-        token = None
+        token = _extract_token(request)
         user = get_user_by_token(token, active_database_path) if token else None
         if user is None:
             raise HTTPException(status_code=401, detail="Not authenticated.")
