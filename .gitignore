@@ -63,3 +63,6 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+_audit_extract_*/
+backups/

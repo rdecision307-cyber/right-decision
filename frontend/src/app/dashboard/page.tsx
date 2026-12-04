@@ -1,5 +1,6 @@
-import { createDecision } from "@/lib/decisions";
 "use client";
+
+import { createDecision } from "@/lib/decisions";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
