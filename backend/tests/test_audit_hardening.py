@@ -50,8 +50,8 @@ class AuditHardeningTests(unittest.TestCase):
                     "title": "اختيار فرع أكتوبر",
                     "options": ["فرع مرتفع التكلفة", "فرع ضمن الميزانية"],
                     "criteria": [
-                        {"id": "cost", "name": "التكلفة", "weight": 0.5, "direction": "minimize", "hard_max": 100000},
-                        {"id": "roi", "name": "العائد", "weight": 0.5, "direction": "maximize"},
+                        {"id": "cost", "name": "التكلفة", "weight": 0.5, "higher_is_better": False, "hard_max": 100000},
+                        {"id": "roi", "name": "العائد", "weight": 0.5, "higher_is_better": True},
                     ],
                     "scores": {
                         "فرع مرتفع التكلفة": {"cost": 250000, "roi": 95},
