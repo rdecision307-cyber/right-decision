@@ -354,6 +354,16 @@ export default function DashboardWorkspacePage() {
 
   return (
     <div className={`min-h-screen ${bgMain} transition-colors`}>
+      {/* ==================== BENCHMARK SOURCE ATTRIBUTION ==================== */}
+      <div className="bg-[#0B2D5C]/95 text-slate-200 text-xs px-4 py-1.5 border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {isAr
+              ? "مصدر المؤشرات: قواعد نمذجة السوق الاسترشادية لمدينة 6 أكتوبر والشيخ زايد (LAVRO Benchmark Engine v1) + بيانات OSM الحية."
+              : "Data Attribution: 6th of October & Sheikh Zayed Commercial Benchmark Rules (LAVRO Engine v1) + Live OpenStreetMap Tiles."}
+          </span>
+        </div>
+      </div>
       {/* ==================== TOP NAVY HEADER ==================== */}
       <header className="sticky top-0 z-40 bg-[#0B2D5C] text-white shadow-md border-b border-[#1769AA]/40">
         <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">

@@ -150,9 +150,14 @@ def create_app(
         while bucket and now - bucket[0] > 60.0:
             bucket.popleft()
         if len(bucket) >= settings.rate_limit_per_min:
+            retry_after = max(1, int(60.0 - (now - bucket[0])))
             return JSONResponse(
                 status_code=429,
-                content={"detail": "Rate limit exceeded. Please retry shortly."},
+                headers={"Retry-After": str(retry_after)},
+                content={
+                    "detail": f"Rate limit exceeded. Retry after {retry_after} seconds.",
+                    "retry_after_seconds": retry_after,
+                },
             )
         bucket.append(now)
         return await call_next(request)
