@@ -163,7 +163,6 @@ def test_unauthenticated_mode_isolates_owned_records(tmp_path) -> None:
         direct = anon_client.get(f"/api/decisions/{private_id}")
         assert direct.status_code == 404
 
-
 def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
     from fastapi.testclient import TestClient
     from app.main import create_app
@@ -199,12 +198,9 @@ def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
             {
                 "id": "k1",
                 "label": "Preferred Quality",
-                "description": "Minimum preferred quality score",
-                "rule": "quality >= 4",
                 "kind": "soft",
                 "criterion_id": crit_id,
                 "min_rating": 4,
-                "note": "Prefer >= 4",
             }
         ]
         twin_resp = client.put(f"/api/decisions/{did}/twin", json={"twin": twin})
