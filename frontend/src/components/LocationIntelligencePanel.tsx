@@ -48,8 +48,8 @@ export function LocationIntelligencePanel({
 
   const [locations, setLocations] = useState<LocationItem[]>(decision.twin?.locations ?? []);
   const [name, setName] = useState("");
-  const [lat, setLat] = useState("29.9723");
-  const [lon, setLon] = useState("30.9437");
+  const [lat, setLat] = useState("");
+  const [lon, setLon] = useState("");
   const [notes, setNotes] = useState("");
   const [accessibilityNote, setAccessibilityNote] = useState("");
   const [saving, setSaving] = useState(false);

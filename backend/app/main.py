@@ -456,12 +456,14 @@ def create_app(
             "location_comparison": comp_sum,
         }
 
+        fallback_reason = "AI provider set to none"
         try:
             res = orchestrate_decision_agents(context)
             if getattr(res, "status", None) == "completed" and getattr(res, "findings", None):
                 return res
-        except Exception:
-            pass
+            fallback_reason = f"AI provider status: {getattr(res, 'status', 'not_configured')}"
+        except Exception as exc:
+            fallback_reason = f"AI provider error: {type(exc).__name__}"
 
         gap = budget - startup
         be_txt = f"{be} شهر" if (is_ar and be) else (f"{be} months" if be else ("غير محقق" if is_ar else "Unprofitable"))
@@ -484,7 +486,7 @@ def create_app(
                 "summary": f"[تحليل قواعد حتمية - بدون AI حي] المؤشر الاسترشادي للمنافسة في {location} هو {comp}/100 لقطاع {sector}." if is_ar else f"[Deterministic Rule - Non-AI] Benchmark saturation index in {location} is {comp}/100 for {sector}.",
                 "key_points": [f"الإيراد الشهري المقدر: {int(rev):,} EGP" if is_ar else f"Projected Revenue: {int(rev):,} EGP", f"ملاءمة الموقع: {fit}/100" if is_ar else f"Location Fit: {fit}/100"],
                 "facts": [f"Competition Index = {comp}/100", f"Revenue = {int(rev):,} EGP/mo"],
-                "assumptions": ["مؤشرات سوق استرشادية ومدخلات المستخدم" if is_ar else "Benchmark indicators and user inputs"],
+                "assumptions": ["مؤشرات سوق استرشادية ومدخلات المستخدم" if is_ar else "Benchmark indicators and user inputs", f"Fallback trigger: {fallback_reason}"],
             },
             {
                 "agent_role": "FinancialFeasibilityAgent",

@@ -78,3 +78,55 @@ class AuditHardeningTests(unittest.TestCase):
                 json={"sectorName": "Cafe", "locationName": "Zayed", "monthlyRentEgp": -500},
             )
             self.assertEqual(resp.status_code, 422)
+
+
+def test_lower_is_better_criterion_direction():
+    from app.decisions import AlternativeInput, CriterionInput, DecisionComparison, score_comparison
+
+    comp = DecisionComparison(
+        alternatives=[
+            AlternativeInput(id="cheap", name="Low Rent Option", ratings={"cost": 1, "traffic": 4}),
+            AlternativeInput(id="expensive", name="High Rent Option", ratings={"cost": 5, "traffic": 4}),
+        ],
+        criteria=[
+            CriterionInput(id="cost", name="Monthly Rent", weight=60, direction="lower_is_better"),
+            CriterionInput(id="traffic", name="Foot Traffic", weight=40, direction="higher_is_better"),
+        ],
+    )
+    scoring = score_comparison(comp)
+    assert scoring.recommended_alternative_id == "cheap"
+    scores = {r.alternative_id: r.score for r in scoring.results}
+    assert scores["cheap"] == 4.6
+    assert scores["expensive"] == 2.2
+
+
+def test_soft_constraint_warns_without_disqualifying():
+    from datetime import datetime, timezone
+    from app.decisions import AlternativeInput, CriterionInput, DecisionComparison, DecisionRecord
+    from app.intelligence import analyze_decision
+    from app.twin import DecisionTwin
+
+    comp = DecisionComparison(
+        alternatives=[
+            AlternativeInput(id="opt_a", name="Option A", ratings={"c1": 3}),
+            AlternativeInput(id="opt_b", name="Option B", ratings={"c1": 2}),
+        ],
+        criteria=[CriterionInput(id="c1", name="Score", weight=100)],
+    )
+    twin = DecisionTwin.model_validate({
+        "constraints": [
+            {"id": "k_soft", "label": "Preferred >= 4", "kind": "soft", "criterion_id": "c1", "min_rating": 4}
+        ]
+    })
+    record = DecisionRecord(
+        id="dec_soft_test",
+        title="Soft Constraint Test",
+        question="Which option?",
+        context="",
+        created_at=datetime.now(timezone.utc),
+        comparison=comp,
+        twin=twin,
+    )
+    intel = analyze_decision(record)
+    assert intel.recommended_alternative_id == "opt_a"
+    assert all(alt.failed_constraints == [] for alt in intel.alternatives)

@@ -52,12 +52,16 @@ class AlternativeInput(BaseModel):
     rationales: dict[str, str] = Field(default_factory=dict)
 
 
+CriterionDirection = Literal["higher_is_better", "lower_is_better"]
+
+
 class CriterionInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     id: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=120)
     description: str = Field(default="", max_length=500)
     weight: int = Field(ge=1, le=100)
+    direction: CriterionDirection = "higher_is_better"
 
 
 class DecisionComparison(BaseModel):
@@ -439,6 +443,10 @@ def save_twin(
     return _record(row)
 
 
+def normalize_criterion_rating(criterion: CriterionInput, raw_rating: int) -> int:
+    return (6 - raw_rating) if criterion.direction == "lower_is_better" else raw_rating
+
+
 def score_comparison(comparison: DecisionComparison) -> DecisionScoring:
     total_weight = sum(criterion.weight for criterion in comparison.criteria)
     complete = bool(comparison.alternatives and comparison.criteria) and all(
@@ -449,7 +457,11 @@ def score_comparison(comparison: DecisionComparison) -> DecisionScoring:
     scored = []
     for alternative in comparison.alternatives:
         entered_weight = sum(c.weight for c in comparison.criteria if c.id in alternative.ratings)
-        weighted_points = sum(c.weight * alternative.ratings[c.id] for c in comparison.criteria if c.id in alternative.ratings)
+        weighted_points = sum(
+            c.weight * normalize_criterion_rating(c, alternative.ratings[c.id])
+            for c in comparison.criteria
+            if c.id in alternative.ratings
+        )
         score = round(weighted_points / entered_weight, 2) if entered_weight else None
         coverage = round(entered_weight / total_weight * 100, 1) if total_weight else 0.0
         scored.append({"alternative_id": alternative.id, "alternative_name": alternative.name, "score": score, "coverage": coverage, "complete": bool(total_weight and entered_weight == total_weight)})
@@ -466,4 +478,4 @@ def score_comparison(comparison: DecisionComparison) -> DecisionScoring:
     ready = complete and len(comparison.alternatives) >= 2
     top_tied = len([item for item in ranked if item["score"] == ranked[0]["score"]]) > 1 if ranked else False
     winner = ranked[0]["alternative_id"] if ready and ranked and not top_tied else None
-    return DecisionScoring(formula="sum(weight × rating) / sum(weights for rated criteria); ratings use a 1–5 scale", total_weight=total_weight, results=results, recommended_alternative_id=winner, ready_for_recommendation=ready and not top_tied)
+    return DecisionScoring(formula="sum(weight × normalized_rating) / sum(weights for rated criteria); 1–5 scale (lower_is_better inverted via 6 - rating)", total_weight=total_weight, results=results, recommended_alternative_id=winner, ready_for_recommendation=ready and not top_tied)

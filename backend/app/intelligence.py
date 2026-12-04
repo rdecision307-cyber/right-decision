@@ -1,3 +1,4 @@
+from .decisions import normalize_criterion_rating
 """Deterministic Decision Intelligence, Sensitivity, Value-of-Information, and Red Team engine."""
 
 from pydantic import BaseModel, Field
@@ -138,25 +139,48 @@ def analyze_decision(decision: DecisionRecord) -> DecisionIntelligenceReport:
             criteria_by_id[cid].name
             for cid, rating in sorted(
                 alt.ratings.items(),
-                key=lambda kv: (-criteria_by_id[kv[0]].weight, -kv[1]),
+                key=lambda kv: (
+                    -criteria_by_id[kv[0]].weight,
+                    -normalize_criterion_rating(criteria_by_id[kv[0]], kv[1]),
+                ),
             )
-            if rating >= 4 and cid in criteria_by_id
+            if cid in criteria_by_id and normalize_criterion_rating(criteria_by_id[cid], rating) >= 4
         ]
         weaknesses = [
             criteria_by_id[cid].name
             for cid, rating in sorted(
                 alt.ratings.items(),
-                key=lambda kv: (-criteria_by_id[kv[0]].weight, kv[1]),
+                key=lambda kv: (
+                    -criteria_by_id[kv[0]].weight,
+                    normalize_criterion_rating(criteria_by_id[kv[0]], kv[1]),
+                ),
             )
-            if rating <= 2 and cid in criteria_by_id
+            if cid in criteria_by_id and normalize_criterion_rating(criteria_by_id[cid], rating) <= 2
         ]
         missing = [c.name for c in comparison.criteria if c.id not in alt.ratings]
         failed_constraints = []
+        soft_constraint_warnings = []
         for constraint in twin.constraints:
-            if constraint.criterion_id and constraint.min_rating is not None:
-                rating = alt.ratings.get(constraint.criterion_id)
-                if rating is not None and rating < constraint.min_rating:
-                    failed_constraints.append(constraint.label)
+            kind = getattr(constraint, "kind", "hard") or "hard"
+            if not constraint.criterion_id or constraint.criterion_id not in criteria_by_id:
+                if kind == "hard" and constraint.min_rating is not None:
+                    failed_constraints.append(f"{constraint.label} (unlinked criterion)")
+                continue
+            if constraint.min_rating is not None:
+                crit = criteria_by_id[constraint.criterion_id]
+                raw_rating = alt.ratings.get(constraint.criterion_id)
+                if raw_rating is None:
+                    if kind == "hard":
+                        failed_constraints.append(f"{constraint.label} (missing rating)")
+                    else:
+                        soft_constraint_warnings.append(f"{constraint.label} (missing rating)")
+                else:
+                    eff_rating = normalize_criterion_rating(crit, raw_rating)
+                    if eff_rating < constraint.min_rating:
+                        if kind == "hard":
+                            failed_constraints.append(constraint.label)
+                        else:
+                            soft_constraint_warnings.append(constraint.label)
 
         ev_count = sum(1 for e in twin.evidence if e.supports_alternative_id == alt.id)
         rk_count = sum(1 for r in twin.risks if r.alternative_id == alt.id)
@@ -209,7 +233,11 @@ def analyze_decision(decision: DecisionRecord) -> DecisionIntelligenceReport:
     voi_items: list[MissingInfoImpact] = []
     for alt in comparison.alternatives:
         entered_w = sum(c.weight for c in comparison.criteria if c.id in alt.ratings)
-        entered_pts = sum(c.weight * alt.ratings[c.id] for c in comparison.criteria if c.id in alt.ratings)
+        entered_pts = sum(
+            c.weight * normalize_criterion_rating(c, alt.ratings[c.id])
+            for c in comparison.criteria
+            if c.id in alt.ratings
+        )
         for criterion in comparison.criteria:
             if criterion.id not in alt.ratings:
                 new_w = entered_w + criterion.weight

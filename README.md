@@ -1,8 +1,8 @@
 # Right Decision | القرار الصائب
 **Data. Location. Success. — بيانات. موقع. نجاح.**
 
-AI-powered commercial location intelligence, competitor benchmarking, and deterministic financial feasibility platform for 6th of October & Sheikh Zayed, Egypt.
+Commercial location intelligence, competitor benchmarking, deterministic financial feasibility, and structured decision twin platform for 6th of October & Sheikh Zayed, Egypt.
 
 ## Architecture
 - **Frontend:** Next.js 16 (TypeScript, Bilingual Arabic RTL / English LTR, Light & Dark Modes, Leaflet + OpenStreetMap)
-- **Backend:** FastAPI, SQLAlchemy, HttpOnly Cookie Auth, Deterministic Financial Engine, 5-Agent Live AI Advisory Council
+- **Backend:** FastAPI, SQLite (with parameterized queries and in-place schema migration), PBKDF2-HMAC-SHA256 + HttpOnly Cookie Auth, Deterministic Financial & Decision Scoring Engine (supporting `higher_is_better` and `lower_is_better` criteria), and configurable Multi-Role AI Advisory Council (`RIGHT_DECISION_AI_PROVIDER=none` by default with explicit deterministic fallback).
