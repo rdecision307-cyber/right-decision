@@ -6,3 +6,10 @@ Commercial location intelligence, competitor benchmarking, deterministic financi
 ## Architecture
 - **Frontend:** Next.js 16 (TypeScript, Bilingual Arabic RTL / English LTR, Light & Dark Modes, Leaflet + OpenStreetMap)
 - **Backend:** FastAPI, SQLite (with parameterized queries and in-place schema migration), PBKDF2-HMAC-SHA256 + HttpOnly Cookie Auth, Deterministic Financial & Decision Scoring Engine (supporting `higher_is_better` and `lower_is_better` criteria), and configurable Multi-Role AI Advisory Council (`RIGHT_DECISION_AI_PROVIDER=none` by default with explicit deterministic fallback).
+
+## 4. Submission, User Validation & Benchmark Docs
+- [`submission/PROPOSAL_AND_PITCH.md`](submission/PROPOSAL_AND_PITCH.md)
+- [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
+- [`docs/COMPETITIVE_BENCHMARK.md`](docs/COMPETITIVE_BENCHMARK.md)
+- [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md)
+- [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)

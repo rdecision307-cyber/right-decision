@@ -1,0 +1,55 @@
+EXIT_CODE: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\majdy\Downloads\RIGHT-DECISION\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\majdy\Downloads\RIGHT-DECISION\backend
+plugins: anyio-4.16.0
+collecting ... collected 38 items
+
+tests/test_ai_evaluation.py::test_extract_allowed_numbers_cases[context0-expected_present0] PASSED [  2%]
+tests/test_ai_evaluation.py::test_extract_allowed_numbers_cases[context1-expected_present1] PASSED [  5%]
+tests/test_ai_evaluation.py::test_extract_allowed_numbers_cases[context2-expected_present2] PASSED [  7%]
+tests/test_ai_evaluation.py::test_extract_allowed_numbers_cases[context3-expected_present3] PASSED [ 10%]
+tests/test_ai_evaluation.py::test_extract_allowed_numbers_cases[context4-expected_present4] PASSED [ 13%]
+tests/test_ai_evaluation.py::test_verify_ai_numeric_grounding_cases[ai_output0-context0-True-expected_ungrounded0] PASSED [ 15%]
+tests/test_ai_evaluation.py::test_verify_ai_numeric_grounding_cases[ai_output1-context1-True-expected_ungrounded1] PASSED [ 18%]
+tests/test_ai_evaluation.py::test_verify_ai_numeric_grounding_cases[ai_output2-context2-False-expected_ungrounded2] PASSED [ 21%]
+tests/test_ai_evaluation.py::test_verify_ai_numeric_grounding_cases[ai_output3-context3-False-expected_ungrounded3] PASSED [ 23%]
+tests/test_ai_evaluation.py::test_verify_ai_numeric_grounding_cases[ai_output4-context4-True-expected_ungrounded4] PASSED [ 26%]
+tests/test_ai_evaluation.py::test_gemini_api_key_sent_in_header_not_url PASSED [ 28%]
+tests/test_ai_evaluation.py::test_vertex_aq_key_sent_in_header_not_url PASSED [ 31%]
+tests/test_ai_evaluation.py::test_openai_compatible_async_provider_uses_bearer_header PASSED [ 34%]
+tests/test_ai_evaluation.py::test_provider_http_error_raises_sanitized_runtime_error PASSED [ 36%]
+tests/test_ai_evaluation.py::test_built_in_demo_provider_produces_grounded_advisory PASSED [ 39%]
+tests/test_ai_evaluation.py::test_orchestrator_quarantines_hallucinating_agent_output PASSED [ 42%]
+tests/test_ai_evaluation.py::test_api_endpoint_ai_analyze_works_in_demo_mode PASSED [ 44%]
+tests/test_ai_evaluation.py::test_rate_limiter_isolates_distinct_clients_behind_trusted_proxy PASSED [ 47%]
+tests/test_ai_evaluation.py::test_rate_limiter_prevents_xff_spoofing_with_trusted_hops PASSED [ 50%]
+tests/test_audit_hardening.py::AuditHardeningTests::test_hard_constraint_violation_disqualifies_option PASSED [ 52%]
+tests/test_audit_hardening.py::AuditHardeningTests::test_login_uses_httponly_cookie_session_cleanly PASSED [ 55%]
+tests/test_audit_hardening.py::AuditHardeningTests::test_multi_agent_rejects_negative_financial_inputs_with_422 PASSED [ 57%]
+tests/test_audit_hardening.py::test_lower_is_better_criterion_direction PASSED [ 60%]
+tests/test_audit_hardening.py::test_soft_constraint_warns_without_disqualifying PASSED [ 63%]
+tests/test_audit_hardening.py::test_unauthenticated_mode_isolates_owned_records PASSED [ 65%]
+tests/test_audit_hardening.py::test_soft_constraint_warning_exposed_in_intelligence_api PASSED [ 68%]
+tests/test_business_feasibility.py::BusinessFeasibilityVerificationTests::test_deterministic_feasibility_and_api_roundtrip PASSED [ 71%]
+tests/test_decision_intelligence.py::DecisionIntelligenceTests::test_ai_status_never_exposes_key PASSED [ 73%]
+tests/test_decision_intelligence.py::DecisionIntelligenceTests::test_existing_create_list_detail_routes_remain_in_api_schema PASSED [ 76%]
+tests/test_decision_intelligence.py::DecisionIntelligenceTests::test_migration_preserves_existing_records_and_comparison_crud PASSED [ 78%]
+tests/test_decision_intelligence.py::DecisionIntelligenceTests::test_new_decision_creation_still_works PASSED [ 81%]
+tests/test_decision_intelligence.py::DecisionIntelligenceTests::test_weighted_scoring_and_missing_data PASSED [ 84%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_ai_honest_unconfigured_and_partial_failure_isolation PASSED [ 86%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_auth_and_per_user_isolation PASSED [ 89%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_full_http_crud_delete_404_and_statuses PASSED [ 92%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_legacy_7_column_schema_migration_preserves_data PASSED [ 94%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_tie_handling_and_intelligence_sensitivity_voi_red_team PASSED [ 97%]
+tests/test_platform_comprehensive.py::PlatformComprehensiveTests::test_twin_persistence_locations_and_restart_survival PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\majdy\Downloads\RIGHT-DECISION\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 38 passed, 1 warning in 5.06s ========================
