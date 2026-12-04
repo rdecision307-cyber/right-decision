@@ -1,3 +1,4 @@
+from typing import Optional
 """PBKDF2 password hashing and opaque SQLite-backed session authentication."""
 
 import hashlib

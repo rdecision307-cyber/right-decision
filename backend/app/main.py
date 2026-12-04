@@ -94,6 +94,23 @@ def _extract_token(request: Request) -> str:
     return request.cookies.get("rd_session", "").strip()
 
 
+class WorkspaceMultiAgentRequest(BaseModel):
+    lang: str = Field(default="ar", pattern="^(ar|en)$")
+    sectorName: str = Field(default="مشروع تجاري", min_length=1, max_length=120)
+    locationName: str = Field(default="6 أكتوبر / الشيخ زايد", min_length=1, max_length=120)
+    budgetEgp: float = Field(default=0, ge=0, le=1_000_000_000)
+    totalStartupCostEgp: float = Field(default=0, ge=0, le=1_000_000_000)
+    expectedMonthlyRevenueEgp: float = Field(default=0, ge=0, le=500_000_000)
+    totalMonthlyPayrollEgp: float = Field(default=0, ge=0, le=100_000_000)
+    monthlyRentEgp: float = Field(default=0, ge=0, le=100_000_000)
+    netMonthlyProfitEgp: float = Field(default=0, ge=-500_000_000, le=500_000_000)
+    breakEvenMonths: Optional[int] = Field(default=None, ge=1, le=240)
+    annualRoiPercent: float = Field(default=0, ge=-1000, le=10000)
+    locationFitScore: int = Field(default=75, ge=0, le=100)
+    competitionIndex: int = Field(default=65, ge=0, le=100)
+    compareSummary: str = Field(default="", max_length=1000)
+
+
 def create_app(
     database_path: Path | None = None,
     require_auth: bool | None = None,
@@ -385,22 +402,6 @@ def create_app(
         }
         return orchestrate_decision_agents(context)
 
-
-    class WorkspaceMultiAgentRequest(BaseModel):
-        lang: str = Field(default="ar", pattern="^(ar|en)$")
-        sectorName: str = Field(default="مشروع تجاري", min_length=1, max_length=120)
-        locationName: str = Field(default="6 أكتوبر / الشيخ زايد", min_length=1, max_length=120)
-        budgetEgp: float = Field(default=0, ge=0, le=1_000_000_000)
-        totalStartupCostEgp: float = Field(default=0, ge=0, le=1_000_000_000)
-        expectedMonthlyRevenueEgp: float = Field(default=0, ge=0, le=500_000_000)
-        totalMonthlyPayrollEgp: float = Field(default=0, ge=0, le=100_000_000)
-        monthlyRentEgp: float = Field(default=0, ge=0, le=100_000_000)
-        netMonthlyProfitEgp: float = Field(default=0, ge=-500_000_000, le=500_000_000)
-        breakEvenMonths: Optional[int] = Field(default=None, ge=1, le=240)
-        annualRoiPercent: float = Field(default=0, ge=-1000, le=10000)
-        locationFitScore: int = Field(default=75, ge=0, le=100)
-        competitionIndex: int = Field(default=65, ge=0, le=100)
-        compareSummary: str = Field(default="", max_length=1000)
 
     @application.post("/api/workspace/multi-agent", tags=["AI"])
     def post_workspace_multi_agent(payload: WorkspaceMultiAgentRequest, request: Request):
