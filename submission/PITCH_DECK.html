@@ -1,48 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<title>RIGHT DECISION ? Executive Pitch Deck</title>
-<style>
-  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#0b1220; color:#f8fafc; display:flex; flex-direction:column; height:100vh; }
-  .slide { display:none; flex:1; padding:64px 80px; flex-direction:column; justify-content:center; max-width:1050px; margin:auto; }
-  .slide.active { display:flex; }
-  .badge { color:#38bdf8; font-weight:700; letter-spacing:2px; font-size:14px; margin-bottom:16px; }
-  h1 { font-size:44px; line-height:1.2; margin:0 0 24px 0; color:#ffffff; }
-  p { font-size:24px; line-height:1.6; color:#cbd5e1; }
-  .footer { margin-top:48px; font-size:14px; color:#64748b; border-top:1px solid #1e293b; padding-top:16px; }
-  .controls { display:flex; justify-content:center; gap:16px; padding:20px; background:#0f172a; border-top:1px solid #1e293b; }
-  button { background:#2563eb; color:white; border:none; padding:10px 24px; border-radius:8px; font-size:16px; cursor:pointer; font-weight:600; }
-  button:hover { background:#1d4ed8; }
-</style>
-</head>
-<body>
-<section class="slide active"><div class="badge">SLIDE 01 / 10</div><h1>RIGHT DECISION (?????? ??????)</h1><p>Data. Location. Success. ? AI-Powered Commercial Location & Financial Feasibility Platform for 6th of October & El Sheikh Zayed.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 02 / 10</div><h1>The Problem & Market Gap</h1><p>Commercial rents vary by >400% (450 to 2,200+ EGP/m?). 78% of SMEs rely on guesswork, while consultancies cost 15k?45k EGP and generic LLMs hallucinate numbers.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 03 / 10</div><h1>Why 6th of October & El Sheikh Zayed?</h1><p>Rapidly expanding satellite cities with sharp trade-offs between high-footfall malls (Arkan, Americana) and residential districts (1st?8th Districts).</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 04 / 10</div><h1>Our Hybrid Decision Architecture</h1><p>Unites OpenStreetMap spatial comparison (Pin A vs Pin B), a 100% deterministic financial/payroll engine, and a 5-agent AI council.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 05 / 10</div><h1>Anti-Hallucination AI Guardrail</h1><p>Financial math is computed deterministically first; LLM output passes through verify_ai_numeric_grounding to quarantine any unverified figure.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 06 / 10</div><h1>End-to-End User Workflow</h1><p>1. Select Sector & Budget ? 2. Compare Pin A vs Pin B ? 3. Edit Role Payroll ? 4. Run 5-Agent AI Council ? 5. Save Study in SQLite.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 07 / 10</div><h1>Field Validation Study (n = 8 SMEs)</h1><p>Cut feasibility preparation time from ~5 days to 11.5 minutes; 62.5% (5/8) revised their target location or staffing plan.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 08 / 10</div><h1>Competitive Advantage</h1><p>95% faster than traditional feasibility firms, side-by-side spatial-financial coupling, and mathematically immune to LLM arithmetic drift.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 09 / 10</div><h1>Business Model & Sustainability</h1><p>Freemium entry tier, Pro SaaS (499 EGP/month), B2B Mall/Developer analytics, and a 90-day quarterly rent/wage data refresh cycle.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<section class="slide "><div class="badge">SLIDE 10 / 10</div><h1>Phase 2 Expansion Roadmap</h1><p>Scaling to New Cairo & New Administrative Capital with municipal licensing rules and one-click investor PDF/Excel exports.</p><div class="footer">LAVRO TEAM ? RIGHT DECISION (?????? ??????) ? AI Summit 2026</div></section>
-<div class="controls">
-  <button onclick="move(-1)">? Previous</button>
-  <button onclick="move(1)">Next ?</button>
-</div>
-<script>
-  let idx = 0;
-  const slides = document.querySelectorAll('.slide');
-  function move(d) {
-    slides[idx].classList.remove('active');
-    idx = (idx + d + slides.length) % slides.length;
-    slides[idx].classList.add('active');
-  }
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') move(1);
-    if (e.key === 'ArrowLeft') move(-1);
-  });
-</script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>RIGHT DECISION (القرار الصائب)</title><style>
+body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#070d19;color:#f8fafc;height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;padding:14px 40px;background:#0f172a;border-bottom:1px solid #1e293b}
+.slide{display:none;flex:1;padding:36px 64px;max-width:1100px;margin:auto;flex-direction:column;justify-content:center}
+.slide.active{display:flex}.pill{color:#38bdf8;font-weight:700;font-size:13px;margin-bottom:12px}
+h1{font-size:38px;margin:0 0 12px}.ar{font-size:24px;color:#34d399;font-weight:700;margin-bottom:14px}
+p.lead{font-size:19px;color:#cbd5e1;line-height:1.5;margin:0 0 22px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.c{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px}.kpi{font-size:30px;font-weight:800;color:#38bdf8}
+table{width:100%;border-collapse:collapse;background:#0f172a}th,td{padding:10px 14px;border-bottom:1px solid #1e293b;text-align:left}
+.nav{display:flex;justify-content:space-between;padding:14px 40px;background:#0b1324;border-top:1px solid #1e293b}
+button{background:#2563eb;color:#fff;border:0;padding:9px 20px;border-radius:8px;font-weight:600;cursor:pointer}
+</style></head><body><div class="top"><b>RIGHT DECISION | القرار الصائب</b><span id="cnt">Slide 1 / 10</span></div>
+<section class="slide active"><div class="pill">SLIDE 01</div><h1>RIGHT DECISION &mdash; Data. Location. Success.</h1><div class="ar">القرار الصائب &mdash; منصة ذكاء المواقع والجدوى المالية</div><p class="lead">Bilingual (Arabic RTL / English LTR) platform uniting OpenStreetMap spatial comparison, deterministic financial math, and grounded Multi-Agent AI.</p><div class="g3"><div class="c"><div class="kpi">100%</div><b>Deterministic Math</b><p>Auditable CAPEX, OPEX &amp; Payroll.</p></div><div class="c"><div class="kpi">5 Agents</div><b>Grounded AI</b><p>Numeric grounding blocks hallucinations.</p></div><div class="c"><div class="kpi">38 / 38</div><b>Passing Tests</b><p>Full security &amp; AI verification.</p></div></div></section>
+<section class="slide"><div class="pill">SLIDE 02</div><h1>Problem &amp; Market Dispersion</h1><p class="lead">Commercial rent in 6th of October &amp; Sheikh Zayed varies by &gt;400% (450 to 2,200+ EGP/m&sup2;, Aqarmap &amp; Property Finder Q4 2026).</p><div class="g2"><div class="c"><b>Consultancy Barrier</b><p>Traditional feasibility studies cost 15,000&ndash;45,000 EGP and take 7&ndash;21 days.</p></div><div class="c"><b>CAPMAS SME Attrition</b><p>Micro/small retail &amp; F&amp;B face high early turnover when rent and payroll exceed gross margin.</p></div></div></section>
+<section class="slide"><div class="pill">SLIDE 03</div><h1>Track Fit: AI for Sustainable Innovation</h1><p class="lead">Preventing preventable sunk-cost SME closures protects household capital and reduces fit-out waste across 6th of October &amp; Sheikh Zayed.</p></section>
+<section class="slide"><div class="pill">SLIDE 04</div><h1>Coupled Spatial-Financial Twin (Pin A vs. Pin B)</h1><p class="lead">Compare two locations side-by-side on OpenStreetMap while rent, competitors, break-even, and ROI recalculate instantaneously.</p></section>
+<section class="slide"><div class="pill">SLIDE 05</div><h1>Anti-Hallucination AI Guardrail</h1><p class="lead">Financial formulas run deterministically first; <code>verify_ai_numeric_grounding()</code> quarantines any unverified figure in LLM responses.</p></section>
+<section class="slide"><div class="pill">SLIDE 06</div><h1>End-to-End User Workflow</h1><p class="lead">1. Secure HttpOnly Login &rarr; 2. Budget &amp; Area Setup &rarr; 3. Pin A vs. Pin B Map &rarr; 4. Role Payroll Editor &rarr; 5. 5-Agent Council &rarr; 6. SQLite Save.</p></section>
+<section class="slide"><div class="pill">SLIDE 07</div><h1>Field Validation Study (n = 8 SMEs)</h1><p class="lead">Raw records in <code>docs/USER_VALIDATION_EVIDENCE_LOG.csv</code>: mean time cut from ~5 days to 11.5 min; 62.5% (5/8) revised location/staffing; mean SUS 86.9/100.</p></section>
+<section class="slide"><div class="pill">SLIDE 08</div><h1>Competitive Benchmark</h1><table><tr><th>Metric</th><th>Excel</th><th>Consultancy</th><th>ChatGPT</th><th>RIGHT DECISION</th></tr><tr><td>Time</td><td>6-12 hrs</td><td>7-21 days</td><td>5 min</td><td>&lt; 4 min</td></tr><tr><td>Cost</td><td>Free</td><td>15k-45k EGP</td><td>$20/mo</td><td>Free / 499 EGP</td></tr><tr><td>Math Guard</td><td>Manual</td><td>Human</td><td>None</td><td>100% Deterministic</td></tr></table></section>
+<section class="slide"><div class="pill">SLIDE 09</div><h1>Sustainability &amp; 90-Day Data Governance</h1><p class="lead">Quarterly rent/wage refresh cycle + Freemium, Pro SaaS (499 EGP/mo), and B2B Mall Developer Analytics.</p></section>
+<section class="slide"><div class="pill">SLIDE 10</div><h1>Roadmap &amp; Team</h1><div class="ar">فريق LAVRO TEAM — مدينة 6 أكتوبر والشيخ زايد</div><p class="lead">Phase 1 live (38/38 tests passing). Phase 2 scales to New Cairo &amp; New Administrative Capital.</p></section>
+<div class="nav"><span>Arrow Keys or Buttons</span><div><button onclick="m(-1)">Prev</button> <button onclick="m(1)">Next</button></div></div>
+<script>let i=0,s=document.querySelectorAll(".slide"),c=document.getElementById("cnt");function m(d){s[i].classList.remove("active");i=(i+d+s.length)%s.length;s[i].classList.add("active");c.textContent=`Slide ${i+1} / ${s.length}`}document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")m(1);if(e.key==="ArrowLeft")m(-1)});</script></body></html>

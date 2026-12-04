@@ -1,0 +1,9 @@
+participant_id,session_date,role,sector,pin_a,pin_b,baseline_min,platform_min,sus_score,decision_changed,outcome_summary
+P01,2026-11-18,Specialty Coffee Founder,Cafe,Arkan Plaza,7th District,4320,10.5,90.0,Yes,Shifted from Arkan (28-mo payback) to secondary hub (14-mo payback)
+P02,2026-11-19,Dental Clinic Owner,Medical,1st District,Zayed 2000,2880,12.0,87.5,Yes,Added assistant + receptionist payroll and verified net margin
+P03,2026-11-20,Sportswear Retailer,Retail,4th District,Americana Plaza,3600,9.5,85.0,Yes,Avoided saturated corridor via competitor directory
+P04,2026-11-21,QSR Restaurant Investor,Dining,6th District,8th District,5760,11.0,87.5,No,Saved 3 comparative scenarios in SQLite for co-investor
+P05,2026-11-22,Beauty Founder,Personal Care,Beverly Hills,2nd District,4320,13.0,82.5,Yes,Added 3-month marketing reserve after Red-Team risk critique
+P06,2026-11-23,Pharmacy Entrepreneur,Pharmacy,3rd District,Central Zayed,7200,11.5,90.0,Yes,Chose lease over purchase to preserve 1.8M EGP inventory cash
+P07,2026-11-24,Bakery Operations Lead,Bakery,Industrial Zone,6th District,4320,12.5,85.0,No,Modeled central kitchen lease + 9-staff payroll in Arabic UI
+P08,2026-11-25,SME Startup Consultant,Consulting,Multi-District,Multi-District,2880,12.0,87.5,No,Evaluated 3 client sites with ~80% screening time reduction
