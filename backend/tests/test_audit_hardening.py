@@ -146,7 +146,7 @@ def test_unauthenticated_mode_isolates_owned_records(tmp_path) -> None:
         assert reg.status_code == 201
         created = client.post(
             "/api/decisions",
-            json={"title": "Private Decision", "question": "Secret?", "context": "Confidential"},
+            json={"title": "Private Decision", "question": "Should we approve this private expansion plan?", "context": "Confidential board review"},
         )
         assert created.status_code == 201
         private_id = created.json()["id"]
@@ -199,5 +199,5 @@ def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
         client.put(f"/api/decisions/{did}/twin", json={"twin": twin})
         intel = client.post(f"/api/decisions/{did}/intelligence")
         assert intel.status_code == 200
-        insights = {item["alternative_id"]: item for item in intel.json()["alternative_insights"]}
+        insights = {item["alternative_id"]: item for item in intel.json()["alternatives"]}
         assert any("Preferred Quality" in w for w in insights["a1"]["soft_constraint_warnings"])
