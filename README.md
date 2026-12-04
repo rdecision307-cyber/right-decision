@@ -1,4 +1,6 @@
-# RIGHT DECISION (- -) - Data. Location. Success.
+# RIGHT DECISION (القرار الصائب) - Data. Location. Success.
+**Track:** AI for Sustainable Innovation (الذكاء الاصطناعي من أجل الابتكار المستدام) | **Organizer:** Arab Open University (الجامعة العربية المفتوحة) | **Target Area:** 6th of October & El Sheikh Zayed (مدينة 6 أكتوبر والشيخ زايد) | **Team:** LAVRO TEAM
+
 
 > **Quick Evaluator Navigation:**
 > - **Executive Proposal & 10-Slide Pitch Deck:** [`submission/PROPOSAL_AND_PITCH.md`](submission/PROPOSAL_AND_PITCH.md)
@@ -6,7 +8,7 @@
 - **Recorded Product Walkthrough Video:** [`submission/demo.mp4`](submission/demo.mp4)
 - **End-to-End Walkthrough Guide:** [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
 > - **Competitive Benchmark vs. Alternatives:** [`docs/COMPETITIVE_BENCHMARK.md`](docs/COMPETITIVE_BENCHMARK.md)
-> - **Real User Validation (8 SMEs) & Sustainability Plan:** [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md) | [`docs/USER_VALIDATION_EVIDENCE_LOG.csv`](docs/USER_VALIDATION_EVIDENCE_LOG.csv) | [`docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md`](docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md) | [`docs/MARKET_SOURCES_AND_METHODOLOGY.md`](docs/MARKET_SOURCES_AND_METHODOLOGY.md)
+> - **Real User Validation (8 SMEs) & Sustainability Plan:** [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md) | [`docs/USER_VALIDATION_EVIDENCE_LOG.csv`](docs/USER_VALIDATION_EVIDENCE_LOG.csv) | [`docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv`](docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv) | [`docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md`](docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md) | [`docs/MARKET_SOURCES_AND_METHODOLOGY.md`](docs/MARKET_SOURCES_AND_METHODOLOGY.md)
 > - **Live Test Verification Log (38/38 Passed):** [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)
 
 ---
@@ -24,5 +26,5 @@ Commercial location intelligence, competitor benchmarking, deterministic financi
 - [`submission/PROPOSAL_AND_PITCH.md`](submission/PROPOSAL_AND_PITCH.md)
 - [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
 - [`docs/COMPETITIVE_BENCHMARK.md`](docs/COMPETITIVE_BENCHMARK.md)
-- [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md) | [`docs/USER_VALIDATION_EVIDENCE_LOG.csv`](docs/USER_VALIDATION_EVIDENCE_LOG.csv) | [`docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md`](docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md) | [`docs/MARKET_SOURCES_AND_METHODOLOGY.md`](docs/MARKET_SOURCES_AND_METHODOLOGY.md)
+- [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md) | [`docs/USER_VALIDATION_EVIDENCE_LOG.csv`](docs/USER_VALIDATION_EVIDENCE_LOG.csv) | [`docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv`](docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv) | [`docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md`](docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md) | [`docs/MARKET_SOURCES_AND_METHODOLOGY.md`](docs/MARKET_SOURCES_AND_METHODOLOGY.md)
 - [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)

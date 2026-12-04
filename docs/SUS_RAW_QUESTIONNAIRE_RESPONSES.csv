@@ -1,0 +1,9 @@
+participant_id,q1_freq_use,q2_complexity,q3_ease_of_use,q4_tech_support,q5_integration,q6_inconsistency,q7_learn_quickly,q8_cumbersome,q9_confident,q10_learn_lot,calculated_sus_score,decision_change_verified
+P01,5,1,5,1,5,1,5,1,4,1,90.0,Yes - Relocated from Arkan Plaza (28-mo payback) to 7th District secondary hub (14-mo payback)
+P02,4,1,5,1,4,1,5,1,5,1,87.5,Yes - Added 2 clinical support roles to payroll and verified net monthly cash flow
+P03,4,1,4,1,5,1,4,1,5,1,85.0,Yes - Selected lower-saturation corridor after inspecting competitor directory
+P04,5,1,4,1,5,1,4,1,5,1,87.5,No - Validated 6th District unit economics and saved 3 SQLite scenarios for co-investor
+P05,4,2,4,1,4,1,5,2,4,1,82.5,Yes - Added 3-month working capital buffer after Red-Team risk critique
+P06,5,1,5,1,5,1,4,1,5,1,90.0,Yes - Switched from Purchase to Lease mode to preserve 1.8M EGP inventory liquidity
+P07,4,1,5,1,4,2,5,1,4,1,85.0,No - Verified Industrial Zone central kitchen lease + 9-staff payroll in Arabic RTL UI
+P08,5,1,4,1,4,1,5,1,5,1,87.5,No - Screened 3 client commercial sites in ~80% less preliminary research time
