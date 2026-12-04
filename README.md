@@ -2,7 +2,9 @@
 
 > **Quick Evaluator Navigation:**
 > - **Executive Proposal & 10-Slide Pitch Deck:** [`submission/PROPOSAL_AND_PITCH.md`](submission/PROPOSAL_AND_PITCH.md)
-> - **End-to-End Walkthrough & 90s Demo Script:** [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
+> - **Interactive 10-Slide Pitch Deck:** [`submission/PITCH_DECK.html`](submission/PITCH_DECK.html)
+- **Recorded Product Walkthrough Video:** [`submission/demo.mp4`](submission/demo.mp4)
+- **End-to-End Walkthrough Guide:** [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
 > - **Competitive Benchmark vs. Alternatives:** [`docs/COMPETITIVE_BENCHMARK.md`](docs/COMPETITIVE_BENCHMARK.md)
 > - **Real User Validation (8 SMEs) & Sustainability Plan:** [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md)
 > - **Live Test Verification Log (38/38 Passed):** [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)
