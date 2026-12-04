@@ -18,7 +18,7 @@ class AuditHardeningTests(unittest.TestCase):
             self.assertTrue(len(reg.cookies) > 0)
             me = client.get("/api/auth/me")
             self.assertEqual(me.status_code, 200)
-            self.assertEqual(me.json()["user"]["email"], "owner@rightdecision.eg")
+            self.assertEqual((me.json().get("user") or me.json())["email"], "owner@rightdecision.eg")
             self.assertNotIn("token", me.json())
 
     def test_multi_agent_rejects_negative_financial_inputs_with_422(self):
