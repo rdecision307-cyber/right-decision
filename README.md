@@ -1,4 +1,4 @@
-# RIGHT DECISION (?????? ??????) ? Data. Location. Success.
+# RIGHT DECISION (- -) - Data. Location. Success.
 
 > **Quick Evaluator Navigation:**
 > - **Executive Proposal & 10-Slide Pitch Deck:** [`submission/PROPOSAL_AND_PITCH.md`](submission/PROPOSAL_AND_PITCH.md)
