@@ -131,7 +131,6 @@ def test_soft_constraint_warns_without_disqualifying():
     assert intel.recommended_alternative_id == "opt_a"
     assert all(alt.failed_constraints == [] for alt in intel.alternatives)
 
-
 def test_unauthenticated_mode_isolates_owned_records(tmp_path) -> None:
     from fastapi.testclient import TestClient
     from app.main import create_app
@@ -146,7 +145,11 @@ def test_unauthenticated_mode_isolates_owned_records(tmp_path) -> None:
         assert reg.status_code == 201
         created = client.post(
             "/api/decisions",
-            json={"title": "Private Decision", "question": "Should we approve this private expansion plan?", "context": "Confidential board review"},
+            json={
+                "title": "Private Decision",
+                "question": "Should we approve this private expansion plan?",
+                "context": "Confidential board review",
+            },
         )
         assert created.status_code == 201
         private_id = created.json()["id"]
@@ -155,7 +158,8 @@ def test_unauthenticated_mode_isolates_owned_records(tmp_path) -> None:
     with TestClient(open_app) as anon_client:
         listing = anon_client.get("/api/decisions")
         assert listing.status_code == 200
-        assert all(item["id"] != private_id for item in listing.json())
+        items = listing.json().get("items", [])
+        assert all(item["id"] != private_id for item in items)
         direct = anon_client.get(f"/api/decisions/{private_id}")
         assert direct.status_code == 404
 
@@ -168,10 +172,10 @@ def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
     with TestClient(app) as client:
         created = client.post(
             "/api/decisions",
-            json={"title": "Soft Warning Test", "question": "Which option?", "context": "Check soft warning"},
+            json={"title": "Soft Warning Test", "question": "Which option should we pick?", "context": "Check soft warning"},
         ).json()
         did = created["id"]
-        client.put(
+        comp_resp = client.put(
             f"/api/decisions/{did}/comparison",
             json={
                 "comparison": {
@@ -185,19 +189,26 @@ def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
                 }
             },
         )
-        twin = created["twin"]
+        assert comp_resp.status_code == 200
+        comp_data = comp_resp.json()["comparison"]
+        crit_id = comp_data["criteria"][0]["id"]
+        alt_low_id = comp_data["alternatives"][0]["id"]
+
+        twin = comp_resp.json()["twin"]
         twin["constraints"] = [
             {
                 "id": "k1",
                 "label": "Preferred Quality",
                 "kind": "soft",
-                "criterion_id": "c1",
+                "criterion_id": crit_id,
                 "min_rating": 4,
                 "note": "Prefer >= 4",
             }
         ]
-        client.put(f"/api/decisions/{did}/twin", json={"twin": twin})
+        twin_resp = client.put(f"/api/decisions/{did}/twin", json={"twin": twin})
+        assert twin_resp.status_code == 200
+
         intel = client.post(f"/api/decisions/{did}/intelligence")
         assert intel.status_code == 200
         insights = {item["alternative_id"]: item for item in intel.json()["alternatives"]}
-        assert any("Preferred Quality" in w for w in insights["a1"]["soft_constraint_warnings"])
+        assert any("Preferred Quality" in w for w in insights[alt_low_id]["soft_constraint_warnings"])
