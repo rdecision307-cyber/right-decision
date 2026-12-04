@@ -199,6 +199,8 @@ def test_soft_constraint_warning_exposed_in_intelligence_api(tmp_path) -> None:
             {
                 "id": "k1",
                 "label": "Preferred Quality",
+                "description": "Minimum preferred quality score",
+                "rule": "quality >= 4",
                 "kind": "soft",
                 "criterion_id": crit_id,
                 "min_rating": 4,
