@@ -66,3 +66,4 @@ desktop.ini
 
 _audit_extract_*/
 backups/
+.agents/

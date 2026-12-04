@@ -58,6 +58,9 @@ class AppSettings:
         default_factory=lambda: os.environ.get("RIGHT_DECISION_REQUIRE_AUTH", "true").strip().lower()
         in {"1", "true", "yes", "on"}
     )
+    trusted_proxy_hops: int = field(
+        default_factory=lambda: max(0, int(os.environ.get("RIGHT_DECISION_TRUSTED_PROXY_HOPS", "1")))
+    )
     rate_limit_per_min: int = field(
         default_factory=lambda: max(10, int(os.environ.get("RIGHT_DECISION_RATE_LIMIT_PER_MIN", "120")))
     )

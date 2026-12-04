@@ -1,3 +1,4 @@
+import asyncio
 from dataclasses import replace
 from app.config import settings as _real_settings
 from unittest.mock import patch
@@ -187,9 +188,11 @@ class PlatformComprehensiveTests(unittest.TestCase):
             self.assertFalse(resp.json()["executed"])
             self.assertEqual(resp.json()["status"], "not_configured")
 
-        orchestrated = orchestrate_decision_agents(
-            {"title": "Test", "question": "Test question"},
-            provider=PartialFailureMockProvider(),
+        orchestrated = asyncio.run(
+            orchestrate_decision_agents(
+                {"title": "Test", "question": "Test question"},
+                provider=PartialFailureMockProvider(),
+            )
         )
         self.assertTrue(orchestrated.executed)
         self.assertEqual(orchestrated.status, "partial_failure")

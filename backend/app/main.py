@@ -1,3 +1,4 @@
+import ipaddress
 from typing import Optional
 from app.twin import append_history
 from app.feasibility import FeasibilityReport, FinancialInputs, calculate_feasibility
@@ -145,7 +146,19 @@ def create_app(
 
     @application.middleware("http")
     async def rate_limit_middleware(request: Request, call_next):
-        client_host = request.client.host if request.client else "unknown"
+        direct_host = request.client.host if request.client else "unknown"
+        client_host = direct_host
+        xff = request.headers.get("x-forwarded-for", "").strip()
+        if xff and settings.trusted_proxy_hops > 0:
+            hops = [part.strip() for part in xff.split(",") if part.strip()]
+            idx = len(hops) - settings.trusted_proxy_hops
+            if idx >= 0:
+                candidate = hops[idx]
+                try:
+                    ipaddress.ip_address(candidate)
+                    client_host = candidate
+                except ValueError:
+                    client_host = direct_host
         now = time.monotonic()
         if client_host in rate_buckets:
             rate_buckets.move_to_end(client_host)
@@ -399,7 +412,7 @@ def create_app(
         )
 
     @application.post("/api/decisions/{decision_id}/ai/analyze", response_model=MultiAgentAnalysisResponse, summary="Run multi-agent AI analysis (when configured)", tags=["AI"])
-    def post_ai_analysis(decision_id: str, request: Request) -> MultiAgentAnalysisResponse:
+    async def post_ai_analysis(decision_id: str, request: Request) -> MultiAgentAnalysisResponse:
         owner_id = resolve_owner_id(request)
         decision = get_decision(decision_id, active_database_path, owner_id=owner_id)
         if decision is None:
@@ -416,7 +429,7 @@ def create_app(
             "assumptions": [a.model_dump() for a in decision.twin.assumptions],
             "risks": [r.model_dump() for r in decision.twin.risks],
         }
-        return orchestrate_decision_agents(context)
+        return await orchestrate_decision_agents(context)
 
 
     @application.post("/api/workspace/multi-agent", tags=["AI"])
