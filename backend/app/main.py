@@ -568,3 +568,7 @@ app = _DeferredApplication()
 
 
 
+
+@app.get("/api/health")
+def api_health_check():
+    return {"status": "ok", "service": "Right Decision API", "deterministic_engine": "active"}
