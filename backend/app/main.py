@@ -535,6 +535,10 @@ def create_app(
         if not delete_decision(decision_id, active_database_path, owner_id=owner_id):
             raise HTTPException(status_code=404, detail="Decision not found.")
 
+    @application.get("/api/health")
+    def api_health_check():
+        return {"status": "ok", "service": "Right Decision API", "deterministic_engine": "active"}
+
     return application
 
 
@@ -559,16 +563,3 @@ class _DeferredApplication:
 
 
 app = _DeferredApplication()
-
-
-
-
-
-
-
-
-
-
-@app.get("/api/health")
-def api_health_check():
-    return {"status": "ok", "service": "Right Decision API", "deterministic_engine": "active"}
