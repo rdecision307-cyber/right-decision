@@ -343,9 +343,8 @@ def list_decisions(database_path: Path, owner_id: str | None = None) -> list[Dec
     """Read saved decisions from SQLite, newest first."""
     with _connect(database_path) as connection:
         if owner_id is None:
-            owner_id = '__anonymous_isolated__'
             rows = connection.execute(
-                f"SELECT {_SELECT_COLUMNS} FROM decisions ORDER BY created_at DESC, id DESC"
+                f"SELECT {_SELECT_COLUMNS} FROM decisions WHERE owner_id IS NULL ORDER BY created_at DESC, id DESC"
             ).fetchall()
         else:
             rows = connection.execute(

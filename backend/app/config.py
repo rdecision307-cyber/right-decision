@@ -54,7 +54,7 @@ class AppSettings:
     ai_base_url: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_BASE_URL", ""))
     ai_api_key: str = field(default_factory=lambda: os.environ.get("RIGHT_DECISION_AI_API_KEY", ""))
     require_auth: bool = field(
-        default_factory=lambda: os.environ.get("RIGHT_DECISION_REQUIRE_AUTH", "false").strip().lower()
+        default_factory=lambda: os.environ.get("RIGHT_DECISION_REQUIRE_AUTH", "true").strip().lower()
         in {"1", "true", "yes", "on"}
     )
     rate_limit_per_min: int = field(

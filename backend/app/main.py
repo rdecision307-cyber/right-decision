@@ -195,7 +195,7 @@ def create_app(
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
-        return auth_result
+        return auth_result.model_copy(update={"token": ""})
 
     @application.post("/api/auth/login", response_model=AuthResponse, tags=["Auth"])
     def post_login(payload: UserLogin, request: Request, response: Response) -> AuthResponse:
@@ -210,7 +210,7 @@ def create_app(
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
-        return auth_result
+        return auth_result.model_copy(update={"token": ""})
 
     @application.post("/api/auth/logout", status_code=204, tags=["Auth"])
     def post_logout(request: Request, response: Response) -> None:
@@ -537,7 +537,22 @@ def create_app(
 
     @application.get("/api/health")
     def api_health_check():
-        return {"status": "ok", "service": "Right Decision API", "deterministic_engine": "active"}
+        db_ok = False
+        try:
+            with sqlite3.connect(active_database_path) as conn:
+                conn.execute("SELECT 1").fetchone()
+            db_ok = True
+        except Exception:
+            db_ok = False
+        ai_info = provider_status()
+        return {
+            "status": "ok" if db_ok else "degraded",
+            "service": "Right Decision API",
+            "database": "connected" if db_ok else "error",
+            "ai_configured": ai_info.configured,
+            "ai_provider": ai_info.provider,
+            "deterministic_engine": "active",
+        }
 
     return application
 

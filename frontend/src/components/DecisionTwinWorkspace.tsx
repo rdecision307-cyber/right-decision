@@ -34,6 +34,13 @@ export function DecisionTwinWorkspace({
 }) {
   const [tab, setTab] = useState<TwinTab>("intelligence");
   const [twin, setTwin] = useState<DecisionTwin>(decision.twin);
+  const [syncedTwin, setSyncedTwin] = useState<DecisionTwin>(decision.twin);
+  const [dirty, setDirty] = useState(false);
+
+  if (!dirty && syncedTwin !== decision.twin) {
+    setSyncedTwin(decision.twin);
+    setTwin(decision.twin);
+  }
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [report, setReport] = useState<DecisionIntelligenceReport | null>(null);
@@ -58,7 +65,9 @@ export function DecisionTwinWorkspace({
     setNotice("");
     try {
       const updated = await saveDecisionTwin(decision.id, nextTwin);
+      setSyncedTwin(updated.twin);
       setTwin(updated.twin);
+      setDirty(false);
       onDecisionChange(updated);
       setNotice(successMsg);
     } catch (error) {
@@ -99,7 +108,9 @@ export function DecisionTwinWorkspace({
     setNotice("");
     try {
       const updated = await saveDecisionScenario(decision.id, scenarioName.trim(), effectiveWeights);
+      setSyncedTwin(updated.twin);
       setTwin(updated.twin);
+      setDirty(false);
       onDecisionChange(updated);
       setScenarioName("");
       setNotice(t("Scenario saved to Decision Twin.", "تم حفظ السيناريو في التوأم الرقمي."));

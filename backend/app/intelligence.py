@@ -185,11 +185,14 @@ def analyze_decision(decision: DecisionRecord) -> DecisionIntelligenceReport:
             doubled = simulate_comparison(comparison, {criterion.id: min(100, criterion.weight * 2)})
             halved = simulate_comparison(comparison, {criterion.id: max(1, criterion.weight // 2)})
             flips = doubled.recommendation_changed or halved.recommendation_changed
-            note = (
-                f"High sensitivity: changing '{criterion.name}' weight can flip the top option."
-                if flips
-                else f"Stable: '{criterion.name}' accounts for {share}% of total weight."
-            )
+            if not scoring.ready_for_recommendation:
+                note = f"Uncertain: '{criterion.name}' ({share}% weight) cannot be declared stable while ratings are incomplete."
+            else:
+                note = (
+                    f"High sensitivity: changing '{criterion.name}' weight can flip the top option."
+                    if flips
+                    else f"Stable: '{criterion.name}' accounts for {share}% of total weight."
+                )
             sensitivity.append(
                 CriterionSensitivity(
                     criterion_id=criterion.id,
@@ -333,6 +336,34 @@ def analyze_decision(decision: DecisionRecord) -> DecisionIntelligenceReport:
                     title="Leading option has no linked evidence",
                     detail=f"Link supporting primary or secondary evidence to '{winner_insight.alternative_name}' in the Evidence Graph.",
                 )
+            )
+
+    disqualified_ids = {i.alternative_id for i in insights if i.failed_constraints}
+    if disqualified_ids:
+        eligible_ranked = [
+            item for item in ranked
+            if item.alternative_id not in disqualified_ids and item.complete
+        ]
+        if eligible_ranked:
+            new_winner = eligible_ranked[0]
+            scoring = scoring.model_copy(
+                update={
+                    "recommended_alternative_id": new_winner.alternative_id,
+                    "ready_for_recommendation": True,
+                }
+            )
+            tie_detected = len([x for x in eligible_ranked if x.score == new_winner.score]) > 1
+            margin = (
+                round((new_winner.score or 0.0) - (eligible_ranked[1].score or 0.0), 2)
+                if len(eligible_ranked) >= 2
+                else None
+            )
+        else:
+            scoring = scoring.model_copy(
+                update={
+                    "recommended_alternative_id": None,
+                    "ready_for_recommendation": False,
+                }
             )
 
     if scoring.ready_for_recommendation and scoring.recommended_alternative_id:

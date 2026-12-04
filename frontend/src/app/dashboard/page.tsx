@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { OsmWorkspaceMap, type MapLayerState } from "../../components/OsmWorkspaceMap";
 import {
@@ -62,6 +63,7 @@ const ROLE_TITLES: Record<string, { ar: string; en: string; badge: string }> = {
 };
 
 export default function DashboardWorkspacePage() {
+  const router = useRouter();
   const [lang, setLang] = useState<"ar" | "en">("ar");
   const [darkMode, setDarkMode] = useState(false);
 
@@ -289,27 +291,53 @@ export default function DashboardWorkspacePage() {
   const handleSaveToDatabase = async () => {
     setSavingStudy(true);
     setSaveBanner("");
-    try {
-      const title = isAr
-        ? `${primaryResult.sector.nameAr} — ${primaryResult.location.nameAr}`
-        : `${primaryResult.sector.nameEn} — ${primaryResult.location.nameEn}`;
-      const question = isAr
-        ? `دراسة جدوى ومقارنة موقع (${resultA.location.nameAr} مقابل ${resultB.location.nameAr}) بميزانية ${budgetEgp.toLocaleString()} جنيه`
-        : `Feasibility & location comparison (${resultA.location.nameEn} vs ${resultB.location.nameEn}) with ${budgetEgp.toLocaleString()} EGP budget`;
-      const context = `Startup Cost: ${primaryResult.totalStartupCostEgp} EGP | Monthly Net Profit: ${primaryResult.netMonthlyProfitEgp} EGP | ROI: ${primaryResult.annualRoiPercent}% | Payroll: ${primaryResult.totalMonthlyPayrollEgp} EGP`;
+    const fullPayload = {
+      sectorId: primaryResult.sector.id,
+      locationAId: resultA.location.id,
+      locationBId: resultB.location.id,
+      budgetEgp,
+      areaSqm,
+      monthlyRentEgp: primaryResult.monthlyRentEgp,
+      monthlyRevenueEgp: primaryResult.expectedMonthlyRevenueEgp,
+      startupCostEgp: primaryResult.totalStartupCostEgp,
+      netMonthlyProfitEgp: primaryResult.netMonthlyProfitEgp,
+      annualRoiPercent: primaryResult.annualRoiPercent,
+      payrollEgp: primaryResult.totalMonthlyPayrollEgp,
+      savedAt: new Date().toISOString(),
+    };
+    const title = isAr
+      ? `${primaryResult.sector.nameAr} — ${primaryResult.location.nameAr}`
+      : `${primaryResult.sector.nameEn} — ${primaryResult.location.nameEn}`;
+    const question = isAr
+      ? `دراسة جدوى ومقارنة موقع (${resultA.location.nameAr} مقابل ${resultB.location.nameAr}) بميزانية ${budgetEgp.toLocaleString()} جنيه`
+      : `Feasibility & location comparison (${resultA.location.nameEn} vs ${resultB.location.nameEn}) with ${budgetEgp.toLocaleString()} EGP budget`;
+    const context = `Startup Cost: ${primaryResult.totalStartupCostEgp} EGP | Monthly Net Profit: ${primaryResult.netMonthlyProfitEgp} EGP | ROI: ${primaryResult.annualRoiPercent}% | Payroll: ${primaryResult.totalMonthlyPayrollEgp} EGP | Budget: ${budgetEgp} EGP | Area: ${areaSqm} sqm | Rent: ${primaryResult.monthlyRentEgp} EGP | Revenue: ${primaryResult.expectedMonthlyRevenueEgp} EGP`;
 
+    if (typeof window !== "undefined") {
+      try {
+        const existing = JSON.parse(window.localStorage.getItem("rd_local_studies_v1") || "[]");
+        window.localStorage.setItem(
+          "rd_local_studies_v1",
+          JSON.stringify([{ title, question, context, ...fullPayload }, ...existing].slice(0, 25))
+        );
+      } catch {
+        // ignore storage quota error
+      }
+    }
+
+    try {
       const created = await createSavedDecision({ title, question, context });
       setSavedStudies((prev) => [created, ...prev]);
       setSaveBanner(
         isAr
-          ? "تم حفظ الدراسة في قاعدة البيانات بنجاح!"
-          : "Study saved to workspace database!"
+          ? "تم حفظ الدراسة كاملة في قاعدة البيانات ونسخة احتياطية محلية بنجاح!"
+          : "Full study saved to database and local backup!"
       );
     } catch {
       setSaveBanner(
         isAr
-          ? "تم حفظ الجلسة محلياً (تأكد من تشغيل FastAPI للحفظ السحابي)."
-          : "Saved locally (ensure FastAPI is running for DB persistence)."
+          ? "تم حفظ نسخة احتياطية محلية في المتصفح (تعذر الوصول للخادم السحابي حالياً)."
+          : "Saved local browser backup (backend database unreachable)."
       );
     } finally {
       setSavingStudy(false);
@@ -374,7 +402,7 @@ export default function DashboardWorkspacePage() {
             </Link>
           </div>
         </div>
-      <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">مؤشرات السوق: نموذج استرشادي 2026-Q4 + OSM</span><button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); window.location.assign("/login"); }} className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300">تسجيل الخروج</button></div>
+      <div className="mt-2 flex flex-wrap items-center justify-end gap-2"><span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">مؤشرات السوق: نموذج استرشادي 2026-Q4 + OSM</span><button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST", credentials: "include" }); router.push("/login"); }} className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-300">تسجيل الخروج</button></div>
 </header>
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
