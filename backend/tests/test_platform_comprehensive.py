@@ -125,7 +125,7 @@ class PlatformComprehensiveTests(unittest.TestCase):
             self.assertEqual(scen.status_code, 200)
             self.assertEqual(len(scen.json()["twin"]["scenarios"]), 1)
 
-    @patch("app.locations.settings", replace(_real_settings, geo_provider="none"))
+    @patch("app.location.settings", replace(_real_settings, geo_provider="none"))
     def test_twin_persistence_locations_and_restart_survival(self):
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / "persist.sqlite3"
