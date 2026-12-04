@@ -1,7 +1,7 @@
 # RIGHT DECISION — Audit Hardening & Verification Report
 
 ## Verified Execution Results
-- **Backend Automated Test Suite (`pytest -v`):** All automated tests passing (`test_decisions_api.py`, `test_audit_hardening.py`, `test_platform_comprehensive.py`), including unauthenticated owner isolation (`_owner_clause(None)`), `soft_constraint_warnings` API exposure, `lower_is_better` direction normalization, deterministic feasibility, sensitivity/VOI, and isolated multi-role AI fallback.
+- **Backend Automated Test Suite (`pytest -v`):** `19 passed, 0 failed` across `test_audit_hardening.py` and `test_platform_comprehensive.py`, including unauthenticated owner isolation (`_owner_clause(None)`), `soft_constraint_warnings` API exposure, `lower_is_better` direction normalization, deterministic feasibility, sensitivity/VOI, and isolated multi-role AI fallback.
 - **Frontend Static Analysis (`npm run lint`):** `0 errors, 0 warnings`.
 - **Frontend Production Build (`npm run build`):** `Compiled successfully` via Next.js 16 Turbopack with full TypeScript verification.
 
