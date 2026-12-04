@@ -322,9 +322,11 @@ export default function DashboardWorkspacePage() {
           business_name: title,
           sector: sectorId,
           stage: "launching",
-          target_budget_egp: budgetEgp,
-          monthly_revenue_target_egp: primaryResult.expectedMonthlyRevenueEgp,
-          notes: JSON.stringify(fullPayload),
+          country_city: `${resultA.location.city} / ${resultB.location.city}`,
+          currency: "EGP",
+          initial_budget: budgetEgp,
+          target_audience: `${sectorId} customers (${areaSqm} sqm)`,
+          key_challenges: JSON.stringify(fullPayload),
         },
       });
       setSavedStudies((prev) => [enriched, ...prev.filter((item) => item.id !== enriched.id)]);
