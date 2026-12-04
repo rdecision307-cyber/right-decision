@@ -111,6 +111,9 @@ class WorkspaceMultiAgentRequest(BaseModel):
     compareSummary: str = Field(default="", max_length=1000)
 
 
+WorkspaceMultiAgentRequest.model_rebuild()
+
+
 def create_app(
     database_path: Path | None = None,
     require_auth: bool | None = None,
