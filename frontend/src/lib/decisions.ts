@@ -13,7 +13,8 @@ export type Alternative = {
   ratings: Record<string, number>;
   rationales: Record<string, string>;
 };
-export type Criterion = { id: string; name: string; description: string; weight: number };
+export type CriterionDirection = "higher_is_better" | "lower_is_better";
+export type Criterion = { id: string; name: string; description: string; weight: number; direction?: CriterionDirection };
 export type DecisionComparison = { alternatives: Alternative[]; criteria: Criterion[] };
 export type ComparisonResult = {
   alternative_id: string;

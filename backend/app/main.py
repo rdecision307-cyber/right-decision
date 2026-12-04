@@ -146,6 +146,10 @@ def create_app(
     async def rate_limit_middleware(request: Request, call_next):
         client_host = request.client.host if request.client else "unknown"
         now = time.monotonic()
+        if len(rate_buckets) > 10000:
+            stale_hosts = [h for h, q in rate_buckets.items() if not q or now - q[-1] > 60.0]
+            for h in stale_hosts:
+                del rate_buckets[h]
         bucket = rate_buckets[client_host]
         while bucket and now - bucket[0] > 60.0:
             bucket.popleft()
