@@ -106,7 +106,7 @@ class WorkspaceMultiAgentRequest(BaseModel):
     totalMonthlyPayrollEgp: float = Field(default=0, ge=0, le=100_000_000)
     monthlyRentEgp: float = Field(default=0, ge=0, le=100_000_000)
     netMonthlyProfitEgp: float = Field(default=0, ge=-500_000_000, le=500_000_000)
-    breakEvenMonths: Optional[float] = Field(default=None, ge=0, le=240)
+    breakEvenMonths: Optional[float] = Field(default=None, ge=0, le=9999)
     annualRoiPercent: float = Field(default=0, ge=-1000, le=10000)
     locationFitScore: int = Field(default=75, ge=0, le=100)
     competitionIndex: int = Field(default=65, ge=0, le=100)
@@ -433,7 +433,7 @@ def create_app(
 
 
     @application.post("/api/workspace/multi-agent", tags=["AI"])
-    def post_workspace_multi_agent(payload: WorkspaceMultiAgentRequest, request: Request):
+    async def post_workspace_multi_agent(payload: WorkspaceMultiAgentRequest, request: Request):
         resolve_owner_id(request)
         is_ar = payload.lang == "ar"
         sector = payload.sectorName
@@ -478,7 +478,7 @@ def create_app(
 
         fallback_reason = "AI provider set to none"
         try:
-            res = orchestrate_decision_agents(context)
+            res = await orchestrate_decision_agents(context)
             if getattr(res, "status", None) == "completed" and getattr(res, "findings", None):
                 return res
             fallback_reason = f"AI provider status: {getattr(res, 'status', 'not_configured')}"

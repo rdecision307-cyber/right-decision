@@ -1,0 +1,243 @@
+.rd-whatif-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 24px;
+}
+.rd-whatif-controls,
+.rd-whatif-card {
+  background: var(--surface, rgba(255, 255, 255, 0.92));
+  border: 1px solid var(--border, rgba(11, 45, 92, 0.14));
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+html.dark .rd-whatif-controls,
+html.dark .rd-whatif-card {
+  background: rgba(13, 27, 48, 0.88);
+  border-color: rgba(148, 184, 232, 0.18);
+}
+.rd-whatif-controls {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rd-whatif-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rd-whatif-field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted, #475569);
+}
+html.dark .rd-whatif-field label {
+  color: #cbd5e1;
+}
+.rd-whatif-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(11, 45, 92, 0.2));
+  background: var(--bg, #f8fafc);
+  color: var(--text, #0b2d5c);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+html.dark .rd-whatif-select {
+  background: #081326;
+  color: #f1f5f9;
+  border-color: rgba(148, 184, 232, 0.24);
+}
+.rd-whatif-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rd-whatif-pills {
+  display: flex;
+  gap: 6px;
+}
+.rd-whatif-pill {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(11, 45, 92, 0.18));
+  background: transparent;
+  color: var(--text, #0b2d5c);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+html.dark .rd-whatif-pill {
+  color: #e2e8f0;
+  border-color: rgba(148, 184, 232, 0.22);
+}
+.rd-whatif-pill.active {
+  background: #0b2d5c;
+  color: #ffffff;
+  border-color: #0b2d5c;
+}
+html.dark .rd-whatif-pill.active {
+  background: #1769aa;
+  border-color: #1769aa;
+}
+.rd-whatif-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rd-whatif-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.rd-whatif-slider-head strong {
+  color: #1769aa;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .rd-whatif-slider-head strong {
+  color: #38bdf8;
+}
+.rd-whatif-slider input[type="range"] {
+  width: 100%;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+.rd-whatif-footnote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, rgba(11, 45, 92, 0.12));
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+.rd-whatif-cta {
+  color: #16a34a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.rd-whatif-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rd-whatif-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.rd-whatif-card.winner {
+  border-color: #16a34a;
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.14);
+}
+.rd-whatif-rank {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: rgba(11, 45, 92, 0.08);
+  color: #0b2d5c;
+}
+html.dark .rd-whatif-rank {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+}
+.rd-whatif-card.winner .rd-whatif-rank {
+  background: #16a34a;
+  color: #ffffff;
+}
+.rd-whatif-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rd-whatif-top strong {
+  display: block;
+  font-size: 0.95rem;
+}
+.rd-whatif-top small {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+.rd-whatif-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.rd-whatif-badge.verdict-go {
+  background: rgba(22, 163, 74, 0.15);
+  color: #15803d;
+}
+html.dark .rd-whatif-badge.verdict-go {
+  color: #4ade80;
+}
+.rd-whatif-badge.verdict-revise {
+  background: rgba(234, 179, 8, 0.16);
+  color: #a16207;
+}
+html.dark .rd-whatif-badge.verdict-revise {
+  color: #facc15;
+}
+.rd-whatif-badge.verdict-high_risk {
+  background: rgba(220, 38, 38, 0.15);
+  color: #b91c1c;
+}
+html.dark .rd-whatif-badge.verdict-high_risk {
+  color: #f87171;
+}
+.rd-whatif-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.rd-whatif-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1769aa, #16a34a);
+  transition: width 0.3s ease;
+}
+.rd-whatif-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #475569);
+}
+html.dark .rd-whatif-metrics {
+  color: #cbd5e1;
+}
+.rd-whatif-score {
+  text-align: end;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0b2d5c;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .rd-whatif-score {
+  color: #f8fafc;
+}
+@media (max-width: 900px) {
+  .rd-whatif-shell,
+  .rd-whatif-row-2 {
+    grid-template-columns: 1fr;
+  }
+}

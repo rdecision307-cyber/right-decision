@@ -7,7 +7,10 @@ Security & Reliability Guarantees:
   to flag ungrounded numbers and prevent hallucinated metrics from appearing as verified facts.
 """
 
+import asyncio
+import hashlib
 import inspect
+import time
 import json
 import re
 from dataclasses import dataclass
@@ -297,7 +300,7 @@ class BuiltInDemoProvider:
 class OpenAICompatibleProvider:
     """Async server-side OpenAI-compatible and Gemini chat completions adapter."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 25.0) -> None:
+    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 12.0) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
@@ -315,6 +318,9 @@ class OpenAICompatibleProvider:
         )
         user_content = json.dumps(request["context"], ensure_ascii=False)
 
+        req_lang = str(request.get("language", "ar")).lower()
+        lang_rule = "RESPONSE_LANGUAGE_RULE: Respond strictly in executive English without raw JSON keys." if req_lang.startswith("en") else "RESPONSE_LANGUAGE_RULE: \u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u0627\u0644\u062a\u0646\u0641\u064a\u0630\u064a\u0629 \u0627\u0644\u0648\u0627\u0636\u062d\u0629 \u062f\u0648\u0646 \u0623\u064a \u0645\u0641\u0627\u062a\u064a\u062d JSON \u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629."
+        sys_prompt = sys_prompt + "\n" + lang_rule
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             if "generativelanguage.googleapis.com" in self.base_url or self.api_key.startswith("AQ."):
                 if self.api_key.startswith("AQ."):
@@ -352,9 +358,9 @@ class OpenAICompatibleProvider:
             payload = {
                 "model": self.model,
                 "temperature": 0.2,
-                "response_format": {"type": "json_object"},
+                "max_tokens": 2500, "response_format": {"type": "json_object"},
                 "messages": [
-                    {"role": "system", "content": sys_prompt},
+                    {"role": "system", "content": sys_prompt + "\nReturn ONLY valid JSON without markdown."},
                     {"role": "user", "content": user_content},
                 ],
             }
@@ -368,14 +374,20 @@ class OpenAICompatibleProvider:
                         "User-Agent": "RightDecision-Backend/1.0",
                     },
                 )
-                resp.raise_for_status()
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"AI HTTP {resp.status_code} ({endpoint}): {resp.text[:200]}")
                 raw = resp.json()
-            except httpx.HTTPStatusError as exc:
-                raise RuntimeError(f"AI provider returned HTTP {exc.response.status_code}.") from exc
+            except RuntimeError:
+                raise
             except Exception as exc:
-                raise RuntimeError("AI provider request failed.") from exc
+                raise RuntimeError(f"AI request failed: {type(exc).__name__}: {exc}") from exc
 
-            content = raw["choices"][0]["message"]["content"]
+            content = str(raw["choices"][0]["message"]["content"]).strip()
+            if content.startswith("```"):
+                content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.DOTALL).strip()
+            s_i, e_i = content.find("{"), content.rfind("}")
+            if s_i != -1 and e_i != -1:
+                content = content[s_i : e_i + 1]
             return json.loads(content)
 
 
@@ -399,145 +411,155 @@ async def _invoke_provider(active: Any, payload: dict) -> dict:
     return result
 
 
-async def orchestrate_decision_agents(
-    decision_context: dict,
-    provider: Any | None = None,
-) -> MultiAgentAnalysisResponse:
-    """Run specialized business advisory agents asynchronously with per-agent isolation and numeric grounding checks."""
+def _compact_context(ctx: dict) -> dict:
+    if not isinstance(ctx, dict):
+        return {"data": str(ctx)[:3000]}
+    out = {}
+    for k, v in ctx.items():
+        if k in ("all_locations", "locations", "zones", "raw_pois") and isinstance(v, list):
+            out[k] = v[:6]
+        else:
+            out[k] = v
+    raw = json.dumps(out, ensure_ascii=False, default=str)
+    if len(raw) > 7000:
+        return json.loads(raw[:7000] + '"}') if False else {"summary_context": raw[:7000]}
+    return out
+
+
+def _normalize_agent_dict(raw: Any) -> dict:
+    if isinstance(raw, str):
+        return {"summary": raw.strip(), "key_points": [], "facts": [], "assumptions": []}
+    if not isinstance(raw, dict):
+        return {"summary": str(raw), "key_points": [], "facts": [], "assumptions": []}
+    summary = str(raw.get("summary") or raw.get("analysis") or raw.get("overview") or raw.get("recommendation") or "").strip()
+    kps = raw.get("key_points") or raw.get("points") or raw.get("recommendations") or []
+    facts = raw.get("facts") or []
+    assump = raw.get("assumptions") or []
+    if not isinstance(kps, list): kps = [str(kps)]
+    if not isinstance(facts, list): facts = [str(facts)]
+    if not isinstance(assump, list): assump = [str(assump)]
+    if not summary and facts:
+        summary = str(facts[0])
+    if not summary:
+        for v in raw.values():
+            if isinstance(v, str) and len(v.strip()) > 12:
+                summary = v.strip()
+                break
+    if not kps and len(facts) > 1:
+        kps = [str(x) for x in facts[1:4]]
+    return {"summary": summary, "key_points": kps, "facts": facts, "assumptions": assump}
+
+
+_COUNCIL_CACHE: dict[str, tuple[float, MultiAgentAnalysisResponse]] = {}
+_CACHE_TTL_SECONDS = 600.0
+
+
+async def orchestrate_decision_agents(decision_context: dict, provider: Any | None = None) -> MultiAgentAnalysisResponse:
     status = provider_status()
     active = provider or _active_provider()
     if active is None:
-        return MultiAgentAnalysisResponse(
-            executed=False,
-            status="not_configured",
-            provider=status.provider,
-            message=(
-                "No live AI provider is configured on the server. "
-                "Set RIGHT_DECISION_AI_PROVIDER=openai-compatible (or 'demo') along with "
-                "RIGHT_DECISION_AI_MODEL, RIGHT_DECISION_AI_BASE_URL, and RIGHT_DECISION_AI_API_KEY "
-                "to enable the Multi-Agent Business Advisory Board. Deterministic feasibility and intelligence remain fully operational."
-            ),
-        )
+        return MultiAgentAnalysisResponse(executed=False, status="not_configured", provider=status.provider, message="No live AI provider configured.")
 
+    req_lang = str(decision_context.get("language") or decision_context.get("lang") or "ar")
+    cache_key = ""
+    if provider is None:
+        try:
+            raw_key = json.dumps({"ctx": decision_context, "p": status.provider, "m": settings.ai_model, "l": req_lang}, sort_keys=True, ensure_ascii=False, default=str)
+            cache_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+            cached = _COUNCIL_CACHE.get(cache_key)
+            if cached and (time.monotonic() - cached[0]) < _CACHE_TTL_SECONDS:
+                return cached[1]
+        except Exception:
+            cache_key = ""
+
+    compact_ctx = _compact_context(decision_context)
     findings: list[AgentFinding] = []
-    all_ungrounded: list[str] = []
-    total_checked = 0
-
-    for role, instruction in AGENT_SPECS:
-        try:
-            raw_output = await _invoke_provider(
-                active,
-                {
-                    "agent_role": role,
-                    "instruction": instruction,
-                    "context": decision_context,
-                },
-            )
-            output, ungrounded, g_score, checked = verify_ai_numeric_grounding(raw_output, decision_context)
-            total_checked += checked
-            for tok in ungrounded:
-                if tok not in all_ungrounded:
-                    all_ungrounded.append(tok)
-
-            findings.append(
-                AgentFinding(
-                    agent_role=role,
-                    status="completed",
-                    summary=str(output.get("summary", ""))[:800],
-                    key_points=[str(x)[:300] for x in output.get("key_points", [])[:6]],
-                    facts=[str(x)[:300] for x in output.get("facts", [])[:6]],
-                    assumptions=[str(x)[:300] for x in output.get("assumptions", [])[:6]],
-                    ungrounded_numbers=ungrounded,
-                    numeric_grounding_score=g_score,
-                )
-            )
-        except Exception as exc:
-            findings.append(
-                AgentFinding(
-                    agent_role=role,
-                    status="failed",
-                    error=str(exc) or "Agent execution failed.",
-                )
-            )
-
-    completed_findings = [f for f in findings if f.status == "completed"]
+    all_ug: list[str] = []
+    total_chk = 0
     synthesis = ""
-    if completed_findings:
+
+    # ???? ????: ??? ???? ???? ????? ?????????? ?????? ????? ?????? ???????? ?????? ????? ?? 8 ????? ??? ?????
+    if isinstance(active, OpenAICompatibleProvider):
         try:
-            raw_synth = await _invoke_provider(
+            batch_instruction = (
+                "Act as a 5-member Executive Advisory Council and return ONE valid JSON object with these exact 5 top-level keys: "
+                "MarketAnalystAgent, FinancialExpertAgent, LocationSpecialistAgent, RiskRedTeamAgent, ExecutiveAdvisorSynthesizer. "
+                "Each key MUST map to an object with: summary (string, 2-3 clear sentences), key_points (array of 2-3 short actionable bullet strings), "
+                "facts (array of verified numeric facts from context), assumptions (array of caveats). "
+                "Keep every field concise and strictly grounded in the provided numbers."
+            )
+            raw_batch = await _invoke_provider(
                 active,
                 {
-                    "agent_role": "ExecutiveAdvisorSynthesizer",
-                    "instruction": (
-                        "Synthesize the completed business advisory findings across Market, Finance, Location, and Risk Red Team. "
-                        "Provide an actionable executive recommendation, highlight key risks raised by RiskRedTeamAgent, "
-                        "and strictly separate verified/computed facts from unverified assumptions."
-                    ),
-                    "context": {
-                        "decision": decision_context,
-                        "agent_findings": [f.model_dump() for f in completed_findings],
-                    },
+                    "agent_role": "ExecutiveAdvisoryCouncil",
+                    "instruction": batch_instruction,
+                    "context": compact_ctx,
+                    "language": req_lang,
                 },
             )
-            synth_output, s_ungrounded, s_score, s_checked = verify_ai_numeric_grounding(
-                raw_synth, decision_context
-            )
-            total_checked += s_checked
-            for tok in s_ungrounded:
-                if tok not in all_ungrounded:
-                    all_ungrounded.append(tok)
-
-            synthesis = str(synth_output.get("summary", ""))[:1200]
-            findings.append(
-                AgentFinding(
-                    agent_role="ExecutiveAdvisorSynthesizer",
-                    status="completed",
-                    summary=synthesis,
-                    key_points=[str(x)[:300] for x in synth_output.get("key_points", [])[:6]],
-                    facts=[str(x)[:300] for x in synth_output.get("facts", [])[:6]],
-                    assumptions=[str(x)[:300] for x in synth_output.get("assumptions", [])[:6]],
-                    ungrounded_numbers=s_ungrounded,
-                    numeric_grounding_score=s_score,
+            all_roles = [r for r, _ in AGENT_SPECS] + ["ExecutiveAdvisorSynthesizer"]
+            for role in all_roles:
+                role_raw = raw_batch.get(role) if isinstance(raw_batch, dict) else None
+                if role_raw is None and isinstance(raw_batch, dict):
+                    for k, v in raw_batch.items():
+                        if role.lower() in k.lower():
+                            role_raw = v
+                            break
+                norm = _normalize_agent_dict(role_raw or {"summary": raw_batch.get("summary", "") if isinstance(raw_batch, dict) else ""})
+                out, ug, sc, chk = verify_ai_numeric_grounding(norm, decision_context)
+                total_chk += chk
+                for tok in ug:
+                    if tok not in all_ug:
+                        all_ug.append(tok)
+                if role == "ExecutiveAdvisorSynthesizer":
+                    synthesis = str(out.get("summary", ""))[:1200]
+                findings.append(
+                    AgentFinding(
+                        agent_role=role,
+                        status="completed",
+                        summary=str(out.get("summary", ""))[:800],
+                        key_points=[str(x)[:300] for x in out.get("key_points", [])[:4]],
+                        facts=[str(x)[:300] for x in out.get("facts", [])[:4]],
+                        assumptions=[str(x)[:300] for x in out.get("assumptions", [])[:4]],
+                        ungrounded_numbers=ug,
+                        numeric_grounding_score=sc,
+                    )
                 )
-            )
         except Exception as exc:
-            findings.append(
-                AgentFinding(
-                    agent_role="ExecutiveAdvisorSynthesizer",
-                    status="failed",
-                    error=str(exc) or "Synthesis failed.",
-                )
-            )
-
-    failed_count = sum(1 for f in findings if f.status == "failed")
-    if not completed_findings:
-        overall: Literal["completed", "partial_failure", "failed"] = "failed"
-        msg = "All AI advisory agents failed to complete."
-    elif failed_count > 0:
-        overall = "partial_failure"
-        msg = f"{len(completed_findings)} advisory agent(s) completed; {failed_count} failed."
+            findings.append(AgentFinding(agent_role="ExecutiveAdvisorSynthesizer", status="failed", error=str(exc) or "Council execution failed."))
     else:
-        overall = "completed"
-        msg = "All specialized business advisors and ExecutiveAdvisorSynthesizer completed."
+        for role, instruction in AGENT_SPECS:
+            try:
+                raw = await _invoke_provider(active, {"agent_role": role, "instruction": instruction, "context": compact_ctx, "language": req_lang})
+                out, ug, sc, chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw), decision_context)
+                total_chk += chk
+                for tok in ug:
+                    if tok not in all_ug:
+                        all_ug.append(tok)
+                findings.append(AgentFinding(agent_role=role, status="completed", summary=str(out.get("summary", ""))[:800], key_points=[str(x)[:300] for x in out.get("key_points", [])[:4]], facts=[str(x)[:300] for x in out.get("facts", [])[:4]], assumptions=[str(x)[:300] for x in out.get("assumptions", [])[:4]], ungrounded_numbers=ug, numeric_grounding_score=sc))
+            except Exception as exc:
+                findings.append(AgentFinding(agent_role=role, status="failed", error=str(exc) or "Agent failed."))
 
-    overall_score = (
-        1.0
-        if total_checked == 0
-        else round(max(0.0, (total_checked - len(all_ungrounded)) / total_checked), 4)
-    )
-    grounding_report = NumericGroundingReport(
-        grounded=len(all_ungrounded) == 0,
-        grounding_score=overall_score,
-        checked_numbers_count=total_checked,
-        ungrounded_numbers=all_ungrounded,
-    )
+        completed = [f for f in findings if f.status == "completed"]
+        if completed:
+            try:
+                raw_s = await _invoke_provider(active, {"agent_role": "ExecutiveAdvisorSynthesizer", "instruction": "Synthesize findings across all advisors.", "context": {"decision": compact_ctx, "agent_findings": [f.model_dump() for f in completed]}, "language": req_lang})
+                s_out, s_ug, s_sc, s_chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw_s), decision_context)
+                total_chk += s_chk
+                for tok in s_ug:
+                    if tok not in all_ug:
+                        all_ug.append(tok)
+                synthesis = str(s_out.get("summary", ""))[:1200]
+                findings.append(AgentFinding(agent_role="ExecutiveAdvisorSynthesizer", status="completed", summary=synthesis, key_points=[str(x)[:300] for x in s_out.get("key_points", [])[:4]], facts=[str(x)[:300] for x in s_out.get("facts", [])[:4]], assumptions=[str(x)[:300] for x in s_out.get("assumptions", [])[:4]], ungrounded_numbers=s_ug, numeric_grounding_score=s_sc))
+            except Exception as exc:
+                findings.append(AgentFinding(agent_role="ExecutiveAdvisorSynthesizer", status="failed", error=str(exc) or "Synthesis failed."))
 
-    return MultiAgentAnalysisResponse(
-        executed=True,
-        status=overall,
-        provider=status.provider if provider is None else "custom",
-        message=msg,
-        findings=findings,
-        synthesis=synthesis,
-        grounding_report=grounding_report,
-    )
+    completed_all = [f for f in findings if f.status == "completed"]
+    failed_cnt = sum(1 for f in findings if f.status == "failed")
+    overall: Literal["completed", "partial_failure", "failed"] = "failed" if not completed_all else ("partial_failure" if failed_cnt > 0 else "completed")
+    msg = "All AI advisory agents failed." if not completed_all else (f"{len(completed_all)} completed; {failed_cnt} failed." if failed_cnt > 0 else "All 5 advisors completed.")
+    score = 1.0 if total_chk == 0 else round(max(0.0, (total_chk - len(all_ug)) / total_chk), 4)
+    resp = MultiAgentAnalysisResponse(executed=True, status=overall, provider=status.provider if provider is None else "custom", message=msg, findings=findings, synthesis=synthesis, grounding_report=NumericGroundingReport(grounded=len(all_ug) == 0, grounding_score=score, checked_numbers_count=total_chk, ungrounded_numbers=all_ug))
+    if cache_key and overall in ("completed", "partial_failure"):
+        _COUNCIL_CACHE[cache_key] = (time.monotonic(), resp)
+    return resp

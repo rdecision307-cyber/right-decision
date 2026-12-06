@@ -67,3 +67,8 @@ desktop.ini
 _audit_extract_*/
 backups/
 .agents/
+# Local archives, stage reports & context notes
+*.zip
+backup_*/
+stage2-context.txt
+STAGE1_REPORT.md

@@ -8,7 +8,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
         <section className={`rounded-2xl border p-5 shadow-sm ${cardCls}`}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#1769AA]">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#7356e8] dark:text-[#a995ff]">
                 {isAr ? "1. إعداد النشاط التجاري والميزانية" : "1. Business & Budget Configuration"}
               </span>
               <h1 className="text-xl font-black mt-0.5">
@@ -21,7 +21,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
               <button
                 onClick={runMultiAgentCouncil}
                 disabled={aiLoading}
-                style={{ color: "#ffffff" }} className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0B2D5C] to-[#1769AA] hover:opacity-95 !text-white text-sm font-extrabold shadow flex items-center gap-2 disabled:opacity-60"
+                style={{ color: "#ffffff" }} className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7356e8] via-[#8665f2] to-[#ff8d54] hover:opacity-95 !text-white text-sm font-extrabold shadow-md flex items-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 <span>🤖</span>
                 {aiLoading

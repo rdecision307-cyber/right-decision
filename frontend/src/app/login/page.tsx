@@ -47,7 +47,7 @@ export default function LoginPage() {
     <main className={`auth-page ${arabic ? "rtl" : ""}`} dir={arabic ? "rtl" : "ltr"}>
       <div className="auth-top">
         <Link href="/" className="brand">
-          <span className="brand-mark">R<span>D</span></span>
+          <img src="/right-decision-icon-white-background.png" alt="RIGHT DECISION" style={{ width: 40, height: 40, borderRadius: 10, objectFit: "contain", background: "#ffffff", padding: 3, boxShadow: "0 2px 8px rgba(11,45,92,0.12)" }} />
           <span className="brand-name">RIGHT <b>DECISION</b><small>DATA. LOCATION. SUCCESS.</small></span>
         </Link>
         <div className="auth-top-actions">

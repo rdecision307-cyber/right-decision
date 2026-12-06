@@ -1,8 +1,6 @@
 "use client";
 
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { type MapLayerState } from "../../components/OsmWorkspaceMap";
 import { DashboardHeader } from "../../components/dashboard/DashboardHeader";
@@ -23,6 +21,21 @@ import { createSavedDecision, getSavedDecisions, saveDecisionTwin, type Decision
 
 
 const ROLE_TITLES: Record<string, { ar: string; en: string; badge: string }> = {
+  MarketAnalystAgent: {
+    ar: "\u0648\u0643\u064a\u0644 \u0623\u0628\u062d\u0627\u062b \u0627\u0644\u0633\u0648\u0642 \u0648\u0627\u0644\u0645\u0646\u0627\u0641\u0633\u064a\u0646",
+    en: "Market & Competitor Agent",
+    badge: "\ud83d\udcca",
+  },
+  FinancialExpertAgent: {
+    ar: "\u0648\u0643\u064a\u0644 \u0627\u0644\u062c\u062f\u0648\u0649 \u0627\u0644\u0645\u0627\u0644\u064a\u0629 \u0648\u0627\u0644\u0631\u0648\u0627\u062a\u0628",
+    en: "Financial & Payroll Auditor",
+    badge: "\ud83d\udcb0",
+  },
+  LocationSpecialistAgent: {
+    ar: "\u0648\u0643\u064a\u0644 \u0627\u0644\u062c\u063a\u0631\u0627\u0641\u064a\u0627 \u0648\u0633\u0647\u0648\u0644\u0629 \u0627\u0644\u0648\u0635\u0648\u0644",
+    en: "Spatial & Location Agent",
+    badge: "\ud83d\uddfa\ufe0f",
+  },
   MarketResearchAgent: {
     ar: "وكيل أبحاث السوق والمنافسين",
     en: "Market & Competitor Agent",
@@ -51,9 +64,17 @@ const ROLE_TITLES: Record<string, { ar: string; en: string; badge: string }> = {
 };
 
 export default function DashboardWorkspacePage() {
-  const router = useRouter();
   const [lang, setLang] = useState<"ar" | "en">("ar");
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        return window.localStorage.getItem("rd-theme") !== "light";
+      } catch {
+        return true;
+      }
+    }
+    return true;
+  });
 
   // Section 1: Business & Budget Setup
   const [sectorId, setSectorId] = useState<string>(SECTORS[0].id);
@@ -97,12 +118,19 @@ export default function DashboardWorkspacePage() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isAr ? "rtl" : "ltr";
+    setAiResult(null);
+    setAiError("");
   }, [lang, isAr]);
 
   useEffect(() => {
     const theme = darkMode ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem("rd-theme", theme);
+    } catch {
+      // ignore storage errors
+    }
   }, [darkMode]);
 
   useEffect(() => {
@@ -238,6 +266,7 @@ export default function DashboardWorkspacePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          language: (lang === "ar") ? "ar" : "en",
           lang,
           sectorName: isAr ? primaryResult.sector.nameAr : primaryResult.sector.nameEn,
           locationName: isAr ? primaryResult.location.nameAr : primaryResult.location.nameEn,
@@ -247,7 +276,7 @@ export default function DashboardWorkspacePage() {
           totalMonthlyPayrollEgp: primaryResult.totalMonthlyPayrollEgp,
           monthlyRentEgp: primaryResult.monthlyRentEgp,
           netMonthlyProfitEgp: primaryResult.netMonthlyProfitEgp,
-          breakEvenMonths: primaryResult.breakEvenMonths,
+          breakEvenMonths: primaryResult.breakEvenMonths !== null ? Math.min(primaryResult.breakEvenMonths, 9999) : null,
           annualRoiPercent: primaryResult.annualRoiPercent,
           locationFitScore: primaryResult.locationFitScore,
           competitionIndex: primaryResult.location.competitionIndex,
@@ -355,13 +384,13 @@ export default function DashboardWorkspacePage() {
     }
   };
 
-  const bgMain = darkMode ? "bg-slate-950 text-slate-100" : "bg-[#F5F7FA] text-[#1E293B]";
+  const bgMain = darkMode ? "bg-[#070a19] text-[#f4f5fc]" : "bg-[#f7f7fb] text-[#11152c]";
   const cardCls = darkMode
-    ? "bg-slate-900 border-slate-800 text-slate-100"
-    : "bg-white border-slate-200 text-[#1E293B]";
+    ? "bg-[#111633]/95 border-[#7356e8]/20 text-[#f4f5fc]"
+    : "bg-white border-slate-200/90 text-[#11152c]";
   const inputCls = darkMode
-    ? "bg-slate-800 border-slate-700 text-white"
-    : "bg-slate-50 border-slate-300 text-slate-900";
+    ? "bg-[#0b1026] border-[#7356e8]/25 text-white"
+    : "bg-[#faf9fe] border-slate-300 text-[#11152c]";
 
   const sharedProps: DashboardSharedProps = {
     lang,

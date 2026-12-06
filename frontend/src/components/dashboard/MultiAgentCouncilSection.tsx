@@ -6,10 +6,10 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
   return (<>
         {/* ==================== MULTI-AGENT AI COUNCIL PANEL ==================== */}
         {(aiResult || aiError) && (
-          <section className={`rounded-2xl border-2 border-[#1769AA] p-5 shadow-md ${cardCls}`}>
+          <section className={`rounded-2xl border-2 border-[#7356e8]/60 p-5 shadow-md ${cardCls}`}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <span className="text-xs font-black text-[#16A34A] uppercase">
+                <span className="text-xs font-black text-[#ff8d54] uppercase tracking-wider">
                   MULTI-AGENT ADVISORY COUNCIL ({aiResult?.provider || "AI"})
                 </span>
                 <h2 className="text-lg font-black">
@@ -38,8 +38,8 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
             {aiResult && (
               <div className="space-y-4">
                 {aiResult.synthesis && (
-                  <div className="p-4 rounded-xl bg-[#0B2D5C] text-white shadow">
-                    <div className="text-xs font-extrabold text-emerald-300 mb-1">
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-[#0b1026] to-[#1b1642] border border-[#7356e8]/30 text-white shadow">
+                    <div className="text-xs font-extrabold text-[#ff8d54] mb-1">
                       🎯 {isAr ? "الخلاصة التنفيذية والقرار الحاسم" : "Executive Decision Synthesis"}
                     </div>
                     <p className="text-sm font-bold leading-relaxed">{aiResult.synthesis}</p>
@@ -58,7 +58,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                       return (
                         <div
                           key={idx}
-                          className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
+                          className={`p-4 rounded-xl border transition ${darkMode ? "border-slate-700 bg-slate-800/70 text-slate-100" : "border-slate-200 bg-slate-50 text-slate-900"}`}
                         >
                           <div className="flex items-center justify-between mb-2">
                             <span className="font-black text-sm">
@@ -70,7 +70,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                           </div>
                           <p className="text-xs leading-relaxed mb-2 opacity-90">{agent.summary}</p>
                           {agent.key_points && agent.key_points.length > 0 && (
-                            <ul className="space-y-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                            <ul className={`space-y-1 text-xs font-semibold ${darkMode ? "text-emerald-300" : "text-emerald-700"}`}>
                               {agent.key_points.map((pt, i) => (
                                 <li key={i}>• {pt}</li>
                               ))}

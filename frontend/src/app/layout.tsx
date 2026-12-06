@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./cinematic.css";
 
 export const metadata: Metadata = {
   title: "RIGHT DECISION — Data. Location. Success.",

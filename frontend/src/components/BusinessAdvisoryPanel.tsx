@@ -40,6 +40,25 @@ const ROLE_LABELS: Record<string, { en: string; ar: string; badgeEn: string; bad
   },
 };
 
+
+function formatAgentRoleLabel(role: string, arabic: boolean): string {
+  const mapAr: Record<string, string> = {
+    MarketAnalystAgent: "???? ????? ????? ??????????",
+    FinancialExpertAgent: "???? ?????? ??????? ????????",
+    LocationSpecialistAgent: "???? ????????? ?????? ??????",
+    RiskDetectorAgent: "???? ??? ??????? (Red Team)",
+    ExecutiveSynthesizerAgent: "???????? ???????? ???????",
+  };
+  const mapEn: Record<string, string> = {
+    MarketAnalystAgent: "Market & Competitor Analyst",
+    FinancialExpertAgent: "Financial & Payroll Expert",
+    LocationSpecialistAgent: "Location & Accessibility Specialist",
+    RiskDetectorAgent: "Risk & Red-Team Detector",
+    ExecutiveSynthesizerAgent: "Executive Synthesizer",
+  };
+  return arabic ? (mapAr[role] || role) : (mapEn[role] || role);
+}
+
 export function BusinessAdvisoryPanel({
   decisionId,
   arabic,
@@ -133,7 +152,7 @@ export function BusinessAdvisoryPanel({
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "12px" }}>
               {response.findings.map((item: AgentFinding) => (
                 <article
-                  key={item.agent_role}
+                  key={formatAgentRoleLabel(item.agent_role, arabic)}
                   style={{
                     border: "1px solid var(--line)",
                     borderRadius: "8px",
