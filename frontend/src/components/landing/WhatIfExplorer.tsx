@@ -143,6 +143,7 @@ export function WhatIfExplorer({ language }: { language: Language }) {
   );
 
   const [sectorId, setSectorId] = useState(SECTORS[0].id);
+  const [areaSqm, setAreaSqm] = useState(8);
   const [city, setCity] = useState<City>("all");
   const [emphasis, setEmphasis] = useState<FitWeights>({ ...PLATFORM_EMPHASIS });
   const [budgetOverride, setBudgetOverride] = useState<number | null>(null);
@@ -277,10 +278,10 @@ export function WhatIfExplorer({ language }: { language: Language }) {
           <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--line)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", gap: "8px" }}>
               <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--muted)" }}>
-                {arabic ? "المساحة المطلوبة (م²)" : "Required Area (m²)"}
+                {changed ? "المساحة المطلوبة (م²)" : "Required Area (m²)"}
               </span>
               <span style={{ fontSize: "15px", fontWeight: 800, color: "var(--ink)", direction: "ltr" }}>
-                {areaSqm} {arabic ? "م²" : "m²"}
+                {areaSqm} {changed ? "م²" : "m²"}
               </span>
             </div>
             <input
