@@ -113,6 +113,38 @@ export interface FeasibilityResult {
 
 export const SECTORS: BusinessSector[] = [
   {
+    id: "micro_coffee_kiosk",
+    nameAr: "??? ???? ???????? ????? (????? ?????? ?????)",
+    nameEn: "Micro Coffee & Grab-and-Go Kiosk",
+    icon: "?",
+    recommendedAreaSqm: 10,
+    fitoutPerSqmEgp: 2200,
+    equipmentCostEgp: 18000,
+    licensingAndWorkingCapEgp: 10000,
+    baseMonthlyRevenueEgp: 48000,
+    grossMarginRatio: 0.65,
+    utilitiesAndMarketingRatio: 0.08,
+    defaultStaff: [
+      { id: "barista_micro", titleAr: "??????? / ???? ???", titleEn: "Kiosk Operator / Barista", count: 1, monthlySalaryEgp: 6500 },
+    ],
+  },
+  {
+    id: "mini_retail_shop",
+    nameAr: "??? ????? ????? / ???? ?????",
+    nameEn: "Neighborhood Mini-Retail & Convenience Shop",
+    icon: "??",
+    recommendedAreaSqm: 18,
+    fitoutPerSqmEgp: 2500,
+    equipmentCostEgp: 25000,
+    licensingAndWorkingCapEgp: 35000,
+    baseMonthlyRevenueEgp: 85000,
+    grossMarginRatio: 0.34,
+    utilitiesAndMarketingRatio: 0.06,
+    defaultStaff: [
+      { id: "cashier_mini", titleAr: "???? / ?????", titleEn: "Shopkeeper / Cashier", count: 1, monthlySalaryEgp: 6000 },
+    ],
+  },
+  {
     id: "specialty_cafe",
     nameAr: "كافيه ومحمصة قهوة مختصة",
     nameEn: "Specialty Coffee & Roastery",
@@ -1409,7 +1441,7 @@ export function calculateFeasibility(input: FeasibilityInput): FeasibilityResult
   const sector = SECTORS.find((s) => s.id === input.sectorId) || SECTORS[0];
   const location = LOCATIONS.find((l) => l.id === input.locationId) || LOCATIONS[0];
 
-  const area = Math.max(25, Number(input.areaSqm) || sector.recommendedAreaSqm);
+  const area = Math.max(6, Number(input.areaSqm) || sector.recommendedAreaSqm);
   const initialCapexEgp = Math.round(
     area * sector.fitoutPerSqmEgp + sector.equipmentCostEgp + sector.licensingAndWorkingCapEgp
   );
