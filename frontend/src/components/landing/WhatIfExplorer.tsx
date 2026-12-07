@@ -90,7 +90,7 @@ const COPY = {
     same: (name: string) => `نفس اختيار المنصة الافتراضي: ${name}`,
     changed: (name: string) => `يختلف عن اختيار المنصة الافتراضي (${name})`,
     kpiNote: (area: number) =>
-      `الأرقام من نموذج الجدوى في المنصة، بمساحة هذا القطاع الافتراضية (${area} م²) وتوظيفه الافتراضي وبصيغة إيجار.`,
+      `الأرقام من نموذج الجدوى في المنصة، بالمساحة المحددة (${area} م²) وتوظيفه الافتراضي وبصيغة إيجار.`,
     kpi: { startup: "تكلفة التأسيس", revenue: "الإيراد الشهري", profit: "صافي الربح الشهري", breakeven: "نقطة التعادل" },
     months: (n: number) => `${n} شهرًا`,
     notReached: "لا تتحقق",
@@ -274,6 +274,25 @@ export function WhatIfExplorer({ language }: { language: Language }) {
             aria-valuetext={money(budget)}
             onChange={(e) => setBudgetOverride(Number(e.target.value))}
           />
+          <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--line)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", gap: "8px" }}>
+              <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--muted)" }}>
+                {arabic ? "المساحة المطلوبة (م²)" : "Required Area (m²)"}
+              </span>
+              <span style={{ fontSize: "15px", fontWeight: 800, color: "var(--ink)", direction: "ltr" }}>
+                {areaSqm} {arabic ? "م²" : "m²"}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={6}
+              max={400}
+              step={2}
+              value={areaSqm}
+              onChange={(e) => setAreaSqm(Number(e.target.value))}
+              style={{ width: "100%", accentColor: "#16A34A", cursor: "pointer" }}
+            />
+          </div>
         </div>
       </div>
 
