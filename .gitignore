@@ -72,3 +72,12 @@ backups/
 backup_*/
 stage2-context.txt
 STAGE1_REPORT.md
+.env
+*.env
+!.env.example
+*.zip
+*.log
+backend/.venv/
+frontend/node_modules/
+frontend/.next/
+__pycache__/

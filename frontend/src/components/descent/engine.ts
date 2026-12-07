@@ -221,7 +221,7 @@ void main() {
   float head = 1.0 + 2.4 * (1.0 - smoothstep(0.0, 0.08, vReveal - vT)) * step(vReveal, 1.0);
   float dash = vDash > 0.5 ? step(0.5, fract(vLen * 1.6)) : 1.0;
   vec3 col = vTone < 0.5 ? uColC : (vTone < 1.5 ? uColA : uColB);
-  float k = mix(0.7, 1.0, uLight);
+  float k = mix(0.85, 1.0, uLight);
   float alpha = clamp(0.95 * vI * vFog * dash * head * k, 0.0, 1.0);
   gl_FragColor = vec4(col, alpha);
 }

@@ -73,10 +73,14 @@ export function strandPoint(j: number, z: number, sim = 0): V3 {
 const SWAY_X = [0, -4.8, 4.8, -4.8, 4.8, -4.2, 0];
 const SWAY_Y = [0.4, 1.4, -1.0, 1.2, -0.8, 1.0, 0];
 
+// Distance in front of each chapter. Chapters 2 and 3 (alternatives, evidence) sit closer so the
+// strands and nodes read at a useful size.
+const CAMERA_DISTANCE = [13, 13, 10.5, 10.5, 12.5, 13, 13];
+
 export const CAMERA_POSITIONS: V3[] = Array.from({ length: CHAPTER_COUNT }, (_, k) => [
   SWAY_X[k],
   SWAY_Y[k],
-  zOf(k) + 13,
+  zOf(k) + CAMERA_DISTANCE[k],
 ]);
 export const CAMERA_TARGETS: V3[] = Array.from({ length: CHAPTER_COUNT }, (_, k) => [0, 0, zOf(k) - 3]);
 
@@ -295,13 +299,14 @@ export function buildDescentGeometry(quality: Quality): DescentGeometry {
 
   /* ================= STAGE 2 — alternatives & criteria ================= */
   addPoint(2, [0, 0, Z_FORK], K_CORE, 1, 0.42);
-  addPoint(2, [0, 0, Z_FORK], K_DISC, 1, 1.8);
+  addPoint(2, [0, 0, Z_FORK], K_DISC, 1, 3.4);
+  addPoint(2, [0, 0, Z_FORK], K_RING, 0, 1.3);
   // Criteria: rings every strand must pass through.
   [-60, -64, -68, -72].forEach((z, i) => {
-    addStrip(circle(0, 0, z, 3.55), { start: 1.3 + i * 0.12, span: 0.6, tone: 0, intensity: 0.38 });
-    for (let k = 0; k < n(30); k++) {
+    addStrip(circle(0, 0, z, 3.55), { start: 1.3 + i * 0.12, span: 0.6, tone: 0, intensity: 0.7 });
+    for (let k = 0; k < n(46); k++) {
       const a = rng() * TAU;
-      addPoint(2, [Math.cos(a) * 3.55, Math.sin(a) * 3.55 * 0.97, z], K_DISC, 0, 0.055);
+      addPoint(2, [Math.cos(a) * 3.55, Math.sin(a) * 3.55 * 0.97, z], K_DISC, 0, 0.08);
     }
   });
   // The strands themselves (baseline), drawn progressively ahead of the camera.
@@ -312,7 +317,7 @@ export function buildDescentGeometry(quality: Quality): DescentGeometry {
     for (let i = 0; i <= steps; i++) {
       pts.push(strandPoint(j, Z_FORK + (Z_CONVERGE - Z_FORK) * (i / steps)));
     }
-    addStrip(pts, { start: 1.3, span: 4.6, tone: STRAND_TONES[j], intensity: 1.25 });
+    addStrip(pts, { start: 1.3, span: 4.6, tone: STRAND_TONES[j], intensity: 1.8 });
   }
   // Strand body: glowing particles along each strand, grouped by the chapter that reveals them.
   for (let stage = 2; stage <= 6; stage++) {
@@ -327,22 +332,28 @@ export function buildDescentGeometry(quality: Quality): DescentGeometry {
           [s[0] + rr(-0.12, 0.12), s[1] + rr(-0.12, 0.12), z],
           K_DISC,
           STRAND_TONES[j],
-          rr(0.04, 0.085)
+          rr(0.05, 0.11)
         );
+      }
+      // Bright beads along the strand give each alternative a readable, beaded spine.
+      for (let i = 0; i < n(34); i++) {
+        const z = rr(zLo, zHi);
+        const s = strandPoint(j, z);
+        addPoint(stage, [s[0], s[1], z], K_CORE, 0, 0.065);
       }
     }
   }
 
   /* ================= STAGE 3 — evidence & assumptions ================= */
   for (let j = 0; j < 3; j++) {
-    for (let i = 0; i < n(22); i++) {
+    for (let i = 0; i < n(32); i++) {
       const z = rr(-94, -64);
       const s = strandPoint(j, z);
       const pos: V3 = [s[0] + rr(-0.25, 0.25), s[1] + rr(-0.25, 0.25), z];
       const roll = rng();
-      if (roll < 0.45) addPoint(3, pos, K_CORE, 0, 0.16); // verified
-      else if (roll < 0.8) addPoint(3, pos, K_RING, 0, 0.3); // unverified
-      else addPoint(3, pos, K_BROKEN, 2, 0.34); // challenged
+      if (roll < 0.45) addPoint(3, pos, K_CORE, 0, 0.26); // verified
+      else if (roll < 0.8) addPoint(3, pos, K_RING, 0, 0.46); // unverified
+      else addPoint(3, pos, K_BROKEN, 2, 0.5); // challenged
     }
   }
 

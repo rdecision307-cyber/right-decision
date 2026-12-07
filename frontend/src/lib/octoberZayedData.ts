@@ -1,5 +1,6 @@
-// RD-04 Transparency Notice: All location scores (footfallScore, competitionIndex, revenueMultiplier)
-// are internal benchmark model estimates (2026-Q4) intended for relative scenario comparison, not live POS feeds.
+// RD-04 Transparency Notice:
+// 1) District rentPerSqmEgp & buyPerSqmEgp ranges are benchmarked from Q4 2026 commercial listings (n = 45, see docs/COMMERCIAL_RENT_SAMPLE_45.csv).
+// 2) Relative scoring indices (footfallScore, accessibilityScore, competitionIndex, revenueMultiplier) are internal heuristic weights (2026-Q4) for scenario comparison, not live POS feeds.
 export const BENCHMARK_METADATA = {
   source: "Right Decision Internal Spatial Benchmark Model (6th of October & Sheikh Zayed)",
   asOfDate: "2026-12-01",

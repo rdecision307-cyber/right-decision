@@ -3,66 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
-export interface GlobeHub {
-  id: string;
-  nameEn: string;
-  nameAr: string;
-  lat: number;
-  lon: number;
-  signalEn: string;
-  signalAr: string;
-  metricEn: string;
-  metricAr: string;
-  accent?: boolean;
-}
+import { DECISION_HUBS, type GlobeHub } from "./globeHubs";
 
-export const DECISION_HUBS: GlobeHub[] = [
-  {
-    id: "october_zayed",
-    nameEn: "6th of October & El Sheikh Zayed",
-    nameAr: "مدينة 6 أكتوبر والشيخ زايد",
-    lat: 30.0131,
-    lon: 30.9718,
-    signalEn: "Primary Spatial & Feasibility Coverage",
-    signalAr: "التغطية الجغرافية ودراسات الجدوى الرئيسية",
-    metricEn: "47 ZONES",
-    metricAr: "47 موقعاً",
-    accent: true,
-  },
-  {
-    id: "arkan",
-    nameEn: "Arkan Plaza · Sheikh Zayed",
-    nameAr: "أركان بلازا · الشيخ زايد",
-    lat: 30.0226,
-    lon: 31.0074,
-    signalEn: "Commercial Hub & Rent/Buy Index",
-    signalAr: "مركز تجاري ومؤشر إيجار وشراء",
-    metricEn: "OSM + INDEX",
-    metricAr: "OSM + مؤشر",
-  },
-  {
-    id: "hosary",
-    nameEn: "Al-Hosary · 6th of October",
-    nameAr: "محور الحصري · 6 أكتوبر",
-    lat: 29.9729,
-    lon: 30.9436,
-    signalEn: "High Foot-Traffic Commercial Corridor",
-    signalAr: "محور تجاري عالي الكثافة المرورية",
-    metricEn: "16 MALLS",
-    metricAr: "16 مول",
-  },
-  {
-    id: "smart_village",
-    nameEn: "Smart Village · Cairo-Alex Axis",
-    nameAr: "القرية الذكية · محور مصر الإسكندرية",
-    lat: 30.0714,
-    lon: 31.0168,
-    signalEn: "Enterprise & Tech District Benchmark",
-    signalAr: "نطاق الأعمال والتكنولوجيا",
-    metricEn: "12 SECTORS",
-    metricAr: "12 قطاعاً",
-  },
-];
+// Re-exported so existing imports of these names keep working.
+export { DECISION_HUBS };
+export type { GlobeHub };
 
 function latLonToVector3(lat: number, lon: number, radius: number): THREE.Vector3 {
   const phi = (90 - lat) * (Math.PI / 180);
@@ -109,7 +54,14 @@ function supportsWebGL(): boolean {
   }
 }
 
-export function DecisionGlobe({ arabic }: { arabic: boolean }) {
+export function DecisionGlobe({
+  arabic,
+  hubMetrics,
+}: {
+  arabic: boolean;
+  /** Real figure per hub id, computed from the benchmark dataset by the page. */
+  hubMetrics?: Record<string, string>;
+}) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [activeHubId, setActiveHubId] = useState<string>("october_zayed");
   const [fallbackMode, setFallbackMode] = useState<boolean>(false);
@@ -499,7 +451,7 @@ export function DecisionGlobe({ arabic }: { arabic: boolean }) {
           <span className="globe-hud-code">
             EGYPT · {activeHub.lat.toFixed(2)}°N · {activeHub.lon.toFixed(2)}°E
           </span>
-          <span className="globe-hud-metric">{arabic ? activeHub.metricAr : activeHub.metricEn}</span>
+          {hubMetrics?.[activeHub.id] && <span className="globe-hud-metric">{hubMetrics[activeHub.id]}</span>}
         </div>
         <div className="globe-hud-title">{arabic ? activeHub.nameAr : activeHub.nameEn}</div>
         <div className="globe-hud-sub">{arabic ? activeHub.signalAr : activeHub.signalEn}</div>
