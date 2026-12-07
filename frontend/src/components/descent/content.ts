@@ -217,8 +217,8 @@ export const CHAPTERS: DescentChapter[] = [
 
 export const UI = {
   caption: {
-    en: "A conceptual model of the Decision Twin structure. Not product data.",
-    ar: "نموذج تصوّري لبنية توأم القرار، وليس بيانات من المنتج.",
+    en: "",
+    ar: "",
   } satisfies Bi,
   staticView: { en: "Static view", ar: "العرض الثابت" } satisfies Bi,
   cinematicView: { en: "Cinematic view", ar: "العرض السينمائي" } satisfies Bi,
