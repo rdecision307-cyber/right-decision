@@ -59,6 +59,16 @@ export function FeasibilityPanel({
     setMonthlyUnits(String(f.expected_monthly_units ?? 0));
   }, [decision.id]);
 
+  function applyPreset(tier: "micro" | "small" | "large") {
+    if (tier === "micro") {
+      setCapex("35000"); setRent("4500"); setSalaries("6500"); setUtilities("1500"); setMarketing("1000"); setOtherFixed("1000"); setAov("45"); setVarCost("16"); setMonthlyUnits("1100");
+    } else if (tier === "small") {
+      setCapex("120000"); setRent("14000"); setSalaries("18000"); setUtilities("3500"); setMarketing("3000"); setOtherFixed("2500"); setAov("95"); setVarCost("38"); setMonthlyUnits("1300");
+    } else {
+      setCapex("950000"); setRent("65000"); setSalaries("85000"); setUtilities("15000"); setMarketing("15000"); setOtherFixed("10000"); setAov("280"); setVarCost("95"); setMonthlyUnits("1650");
+    }
+  }
+
   async function handleCalculate(event: React.FormEvent) {
     event.preventDefault();
     setCalculating(true);
@@ -111,6 +121,17 @@ export function FeasibilityPanel({
           </h2>
         </div>
         <span className="tag">{currency}</span>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", margin: "10px 0 14px" }}>
+        <button type="button" className="button button-quiet" onClick={() => applyPreset("micro")}>
+          {arabic ? "? ????? ????? ???? ???? (35,000 ?.?)" : "? Micro Preset (35,000 EGP)"}
+        </button>
+        <button type="button" className="button button-quiet" onClick={() => applyPreset("small")}>
+          {arabic ? "?? ????? ????? ???? (120,000 ?.?)" : "?? Small Shop Preset (120,000 EGP)"}
+        </button>
+        <button type="button" className="button button-quiet" onClick={() => applyPreset("large")}>
+          {arabic ? "?? ????? ??????? ???? (950,000 ?.?)" : "?? Large Venture Preset (950,000 EGP)"}
+        </button>
       </div>
 
       <form className="decision-form" onSubmit={(e) => void handleCalculate(e)} style={{ marginTop: "14px" }}>
