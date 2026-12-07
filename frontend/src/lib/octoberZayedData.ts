@@ -114,7 +114,7 @@ export interface FeasibilityResult {
 export const SECTORS: BusinessSector[] = [
   {
     id: "micro_coffee_kiosk",
-    nameAr: "??? ???? ???????? ????? (????? ?????? ?????)",
+    nameAr: "كشك قهوة ومشروبات سريعة (مشروع متناهي الصغر)",
     nameEn: "Micro Coffee & Grab-and-Go Kiosk",
     icon: "?",
     recommendedAreaSqm: 10,
@@ -125,12 +125,12 @@ export const SECTORS: BusinessSector[] = [
     grossMarginRatio: 0.65,
     utilitiesAndMarketingRatio: 0.08,
     defaultStaff: [
-      { id: "barista_micro", titleAr: "??????? / ???? ???", titleEn: "Kiosk Operator / Barista", count: 1, monthlySalaryEgp: 6500 },
+      { id: "barista_micro", titleAr: "باريستا / مشغل كشك", titleEn: "Kiosk Operator / Barista", count: 1, monthlySalaryEgp: 6500 },
     ],
   },
   {
     id: "mini_retail_shop",
-    nameAr: "??? ????? ????? / ???? ?????",
+    nameAr: "محل تجزئة مصغّر / ميني ماركت",
     nameEn: "Neighborhood Mini-Retail & Convenience Shop",
     icon: "??",
     recommendedAreaSqm: 18,
@@ -141,7 +141,7 @@ export const SECTORS: BusinessSector[] = [
     grossMarginRatio: 0.34,
     utilitiesAndMarketingRatio: 0.06,
     defaultStaff: [
-      { id: "cashier_mini", titleAr: "???? / ?????", titleEn: "Shopkeeper / Cashier", count: 1, monthlySalaryEgp: 6000 },
+      { id: "cashier_mini", titleAr: "بائع / كاشير", titleEn: "Shopkeeper / Cashier", count: 1, monthlySalaryEgp: 6000 },
     ],
   },
   {
