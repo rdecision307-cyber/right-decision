@@ -107,7 +107,7 @@ const COPY = {
 } as const;
 
 
-const STEP = 50_000;
+const STEP = 5_000;
 const roundUp = (n: number) => Math.ceil(n / STEP) * STEP;
 const roundDown = (n: number) => Math.floor(n / STEP) * STEP;
 
