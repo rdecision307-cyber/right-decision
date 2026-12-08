@@ -83,7 +83,7 @@ export default function DashboardWorkspacePage() {
   const [budgetEgp, setBudgetEgp] = useState<number>(3500000);
   const [areaSqm, setAreaSqm] = useState<number>(SECTORS[0].recommendedAreaSqm);
   const [dealType, setDealType] = useState<"rent" | "buy">("rent");
-  const [extraMonthlyExpensesEgp, setExtraMonthlyExpensesEgp] = useState<number>(15000);
+  const [extraMonthlyExpensesEgp, setExtraMonthlyExpensesEgp] = useState<number>(2500);
 
   // Editable Payroll Staff
   const [staff, setStaff] = useState<StaffRole[]>(() =>
