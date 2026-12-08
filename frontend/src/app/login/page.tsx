@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -8,7 +9,14 @@ import { loginAccount, registerAccount } from "../../lib/decisions";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [arabic, setArabic] = useState(false);
+  const [arabic, setArabic] = useState(true);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("rd-lang");
+      if (saved === "en") setArabic(false);
+      else if (saved === "ar") setArabic(true);
+    } catch {}
+  }, []);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
