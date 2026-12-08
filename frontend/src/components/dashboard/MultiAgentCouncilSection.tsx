@@ -84,7 +84,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                           )}
                           {agent.ungrounded_numbers && agent.ungrounded_numbers.length > 0 && (
                             <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
-                              {isAr ? "????? ????? ??????/?????:" : "Unverified figures:"} {agent.ungrounded_numbers.join(", ")}
+                              {isAr ? "أرقام تحتاج مراجعة/تأكيد:" : "Unverified figures:"} {agent.ungrounded_numbers.join(", ")}
                             </p>
                           )}
                           {agent.key_points && agent.key_points.length > 0 && (

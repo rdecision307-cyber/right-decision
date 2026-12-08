@@ -57,7 +57,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <label htmlFor="rd-sector-select" className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? `?????? ??????? (${SECTORS.length} ?????)` : `Business Sector (${SECTORS.length} Sectors)`}
+                {isAr ? `القطاع التجاري (${SECTORS.length} أنشطة)` : `Business Sector (${SECTORS.length} Sectors)`}
               </label>
               <select
                 id="rd-sector-select"
@@ -75,7 +75,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
 
             <div>
               <label htmlFor="rd-city-filter" className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "?????? ????????" : "Geographic Zone"}
+                {isAr ? "النطاق الجغرافي" : "Geographic Zone"}
               </label>
               <select
                 id="rd-city-filter"
@@ -83,15 +83,15 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
                 onChange={(e) => setCityFilter(e.target.value as "all" | "october" | "zayed")}
                 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}
               >
-                <option value="all">{isAr ? "???? (6 ?????? + ????? ???? - 47)" : "All (October + Zayed - 47)"}</option>
-                <option value="october">{isAr ? "????? 6 ?????? ???" : "6th of October City Only"}</option>
-                <option value="zayed">{isAr ? "????? ????? ???? ???" : "El Sheikh Zayed Only"}</option>
+                <option value="all">{isAr ? "الكل (6 أكتوبر + الشيخ زايد - 47)" : "All (October + Zayed - 47)"}</option>
+                <option value="october">{isAr ? "مدينة 6 أكتوبر فقط" : "6th of October City Only"}</option>
+                <option value="zayed">{isAr ? "مدينة الشيخ زايد فقط" : "El Sheikh Zayed Only"}</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="rd-budget-input" className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "??? ????? ?????? (EGP)" : "Available Capital (EGP)"}
+                {isAr ? "رأس المال المتاح (EGP)" : "Available Capital (EGP)"}
               </label>
               <input
                 id="rd-budget-input"
@@ -106,7 +106,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
 
             <div>
               <label htmlFor="rd-area-input" className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "??????? ???????? (??)" : "Target Area (m?)"}
+                {isAr ? "المساحة المطلوبة (م²)" : "Target Area (m²)"}
               </label>
               <input
                 id="rd-area-input"
