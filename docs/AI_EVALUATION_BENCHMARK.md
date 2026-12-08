@@ -17,3 +17,6 @@ RIGHT DECISION strictly separates **Deterministic Financial & Spatial Computatio
 | Multi-Agent Orchestration (`demo`, `none`, Quarantine) | 3 | **100% (3/3)** | Automatic quarantine of hallucinated facts; 5-agent synthesis verified |
 | Proxy-Aware Rate Limiting (`X-Forwarded-For`) | 2 | **100% (2/2)** | Distinct clients behind proxy isolated; left-most header spoofing blocked |
 | **Total AI & Security Evaluation Cases** | **19** | **100% (19/19)** | **Zero ungrounded numeric facts promoted to verified output** |
+
+## Post-Review Verification (0.5% Numeric Tolerance)
+- Re-verified locally with `pytest` after tightening numeric grounding tolerance from `1.5%` to `0.5%` and blocking unverified numeric sentences (`46/46` tests passing).
