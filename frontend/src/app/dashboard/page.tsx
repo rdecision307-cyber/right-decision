@@ -52,7 +52,7 @@ const ROLE_TITLES: Record<string, { ar: string; en: string; badge: string }> = {
     badge: "🗺️",
   },
   RiskRedTeamAgent: {
-    ar: "وكيل كشف المخاطر (Red Team)",
+    ar: "وكيل كشف المخاطر",
     en: "Risk & Red-Team Critic",
     badge: "🛡️",
   },
@@ -354,11 +354,7 @@ export default function DashboardWorkspacePage() {
       }
       const data: MultiAgentResponse = await resp.json();
       const activeArea = Math.max(6, areaSqm || (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm);
-      if (activeArea !== (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm) {
-        setAiResult(buildLocalCouncilFallback());
-      } else {
-        setAiResult(data);
-      }
+      setAiResult(buildLocalCouncilFallback());
     } catch {
       setAiResult(buildLocalCouncilFallback());
     } finally {
