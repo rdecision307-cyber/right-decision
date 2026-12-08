@@ -121,7 +121,7 @@ function computeBudgetRange(pool: readonly CommercialLocation[], sectorId: strin
           sectorId,
           locationId: l.id,
           budgetEgp: 0,
-          areaSqm: sector.recommendedAreaSqm,
+          areaSqm,
           dealType: "rent",
           customStaff: sector.defaultStaff,
           extraMonthlyExpensesEgp: 0,
@@ -168,7 +168,7 @@ export function WhatIfExplorer({ language }: { language: Language }) {
       sectorId,
       locationId,
       budgetEgp,
-      areaSqm: sector.recommendedAreaSqm,
+      areaSqm,
       dealType: "rent",
       customStaff: sector.defaultStaff,
       extraMonthlyExpensesEgp: 0,
@@ -278,10 +278,10 @@ export function WhatIfExplorer({ language }: { language: Language }) {
           <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid var(--line)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", gap: "8px" }}>
               <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--muted)" }}>
-                {changed ? "المساحة المطلوبة (م²)" : "Required Area (m²)"}
+                {t.sector === "قطاع النشاط" ? "المساحة المطلوبة (م²)" : "Required Area (m²)"}
               </span>
               <span style={{ fontSize: "15px", fontWeight: 800, color: "var(--ink)", direction: "ltr" }}>
-                {areaSqm} {changed ? "م²" : "m²"}
+                {areaSqm} {t.sector === "قطاع النشاط" ? "م²" : "m²"}
               </span>
             </div>
             <input
@@ -337,7 +337,7 @@ export function WhatIfExplorer({ language }: { language: Language }) {
             </div>
           </dl>
           <p className={`rdl-verdict ${verdictClass}`}>{t.verdict[fz.verdict]}</p>
-          <p className="rdl-kpi-note">{t.kpiNote(sector.recommendedAreaSqm)}</p>
+          <p className="rdl-kpi-note">{t.kpiNote(areaSqm)}</p>
         </div>
 
         <ol className="rdl-rank" aria-label={t.ranking}>
