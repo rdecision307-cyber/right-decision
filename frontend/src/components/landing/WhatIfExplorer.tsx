@@ -290,8 +290,8 @@ export function WhatIfExplorer({ language }: { language: Language }) {
               max={400}
               step={2}
               value={areaSqm}
+              style={fill(areaSqm, 6, 400)}
               onChange={(e) => setAreaSqm(Number(e.target.value))}
-              style={{ width: "100%", accentColor: "#16A34A", cursor: "pointer" }}
             />
           </div>
         </div>
