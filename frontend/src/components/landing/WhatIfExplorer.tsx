@@ -112,7 +112,7 @@ const roundUp = (n: number) => Math.ceil(n / STEP) * STEP;
 const roundDown = (n: number) => Math.floor(n / STEP) * STEP;
 
 /** Slider range and default for the budget, derived from the startup cost of every candidate location. */
-function computeBudgetRange(pool: readonly CommercialLocation[], sectorId: string) {
+function computeBudgetRange(pool: readonly CommercialLocation[], sectorId: string, areaSqm: number) {
   const sector = SECTORS.find((s) => s.id === sectorId) ?? SECTORS[0];
   const costs = pool
     .map(
@@ -121,7 +121,7 @@ function computeBudgetRange(pool: readonly CommercialLocation[], sectorId: strin
           sectorId,
           locationId: l.id,
           budgetEgp: 0,
-          areaSqm: sector.recommendedAreaSqm,
+          areaSqm,
           dealType: "rent",
           customStaff: sector.defaultStaff,
           extraMonthlyExpensesEgp: 0,
@@ -175,7 +175,7 @@ export function WhatIfExplorer({ language }: { language: Language }) {
     });
 
   // The budget slider's range and default come from the data: startup cost across the candidate pool.
-  const budgetRange = useMemo(() => computeBudgetRange(pool, sectorId), [pool, sectorId]);
+  const budgetRange = useMemo(() => computeBudgetRange(pool, sectorId, areaSqm), [pool, sectorId, areaSqm]);
 
   const budget = Math.min(budgetRange.max, Math.max(budgetRange.min, budgetOverride ?? budgetRange.fallback));
   const fz = feasibilityFor(top.location.id, budget);
