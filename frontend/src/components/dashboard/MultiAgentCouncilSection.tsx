@@ -10,7 +10,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <span className="text-xs font-black text-[#ff8d54] uppercase tracking-wider">
-                  MULTI-AGENT ADVISORY COUNCIL ({aiResult?.provider || "AI"})
+                  {isAr ? "???? ?????????? ????? ????? ???????" : "MULTI-AGENT ADVISORY COUNCIL (GROUNDED ENGINE)"}
                 </span>
                 <h2 className="text-lg font-black">
                   {aiResult?.provider === "deterministic-heuristic-engine"
@@ -65,7 +65,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                               {meta.badge} {isAr ? meta.ar : meta.en}
                             </span>
                             <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#1769AA]/15 text-[#1769AA] dark:text-sky-300">
-                              {agent.status}
+                              {isAr && String(agent.status).toLowerCase() === "completed" ? "?????" : agent.status}
                             </span>
                           </div>
                           <p className="text-xs leading-relaxed mb-2 opacity-90">{agent.summary}</p>

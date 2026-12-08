@@ -167,8 +167,8 @@ export function MarketIntelligenceDirectoriesSection(props: DashboardSharedProps
                     </span>
                     <div className="text-xs font-black mt-1">
                       {unit.dealType === "rent"
-                        ? `${unit.monthlyRentEgp?.toLocaleString()} EGP/mo`
-                        : `${((unit.totalPriceEgp || 0) / 1000000).toFixed(2)}M EGP`}
+                        ? `${unit.monthlyRentEgp?.toLocaleString()} ${isAr ? "?.?/???" : "EGP/mo"}`
+                        : `${((unit.totalPriceEgp || 0) / 1000000).toFixed(2)}${isAr ? " ????? ?.?" : "M EGP"}`}
                     </div>
                   </div>
                 </div>

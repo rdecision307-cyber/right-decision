@@ -194,7 +194,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
               <div className="text-[11px] font-bold opacity-75">
                 {isAr ? "تقييم ملاءمة الموقع" : "Location Fit Score"}
               </div>
-              <div className="text-lg font-black">
+              <div className="text-lg font-black text-slate-900 dark:text-white">
                 {primaryResult.locationFitScore}/100{" "}
                 <span className="text-xs px-2 py-0.5 rounded-full bg-[#16A34A] text-white">
                   {primaryResult.verdict}

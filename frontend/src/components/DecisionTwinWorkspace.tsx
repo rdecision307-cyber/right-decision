@@ -518,7 +518,7 @@ export function DecisionTwinWorkspace({
                   />
                 </label>
                 <select
-                  value={asmp.status}
+                  value={arabic && String(asmp.status).toLowerCase() === "completed" ? "?????" : asmp.status}
                   onChange={(e) =>
                     setTwin((prev) => ({
                       ...prev,
@@ -662,11 +662,11 @@ export function DecisionTwinWorkspace({
           {aiResult && (
             <div className="twin-report">
               <div className="twin-callout">
-                <strong>{aiResult.status}</strong> — {aiResult.message}
+                <strong>{arabic && String(aiResult.status).toLowerCase() === "completed" ? "?????" : aiResult.status}</strong> — {aiResult.message}
               </div>
               {aiResult.findings.map((f) => (
                 <article key={f.agent_role} className="twin-item">
-                  <b>{f.agent_role}</b> ({f.status})
+                  <b>{f.agent_role}</b> ({arabic && String(f.status).toLowerCase() === "completed" ? "?????" : f.status})
                   {f.summary && <p>{f.summary}</p>}
                   {f.error && <p className="decision-error">{f.error}</p>}
                 </article>

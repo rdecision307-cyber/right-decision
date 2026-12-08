@@ -136,7 +136,7 @@ export function BusinessAdvisoryPanel({
         <div style={{ marginTop: "16px", borderTop: "1px solid var(--line)", paddingTop: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
             <span className="tag">
-              {arabic ? "الحالة:" : "Status:"} {response.status} · {response.provider}
+              {arabic ? "الحالة:" : "Status:"} {arabic && String(response.status).toLowerCase() === "completed" ? "?????" : response.status} · {response.provider}
             </span>
             <span style={{ fontSize: "0.88rem", opacity: 0.85 }}>{response.message}</span>
           </div>

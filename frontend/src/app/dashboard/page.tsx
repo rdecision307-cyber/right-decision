@@ -285,7 +285,7 @@ export default function DashboardWorkspacePage() {
           status: "completed",
           summary: isAr
             ? `تكلفة التأسيس ${capex} ج.م، الإيجار ${rent} ج.م/شهر، الرواتب ${payroll} ج.م/شهر، وصافي الربح المتوقع ${profit} ج.م/شهر.`
-            : `Startup CAPEX ${capex} EGP, rent ${rent} EGP/mo, payroll ${payroll} EGP/mo, projected net profit ${profit} EGP/mo.`,
+            : `Startup CAPEX ${capex} EGP, rent ${rent} ${isAr ? "?.?/???" : "EGP/mo"}, payroll ${payroll} EGP/mo, projected net profit ${profit} EGP/mo.`,
           numeric_grounding_score: 100
         },
         {
