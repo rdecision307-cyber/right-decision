@@ -114,9 +114,9 @@ export interface FeasibilityResult {
 export const SECTORS: BusinessSector[] = [
   {
     id: "micro_coffee_kiosk",
-    nameAr: "☕ كشك قهوة ومشروبات سريعة (مشروع متناهي الصغر)",
+    nameAr: "كشك قهوة ومشروبات سريعة (مشروع متناهي الصغر)",
     nameEn: "Micro Coffee & Grab-and-Go Kiosk",
-    icon: "?",
+    icon: "☕",
     recommendedAreaSqm: 10,
     fitoutPerSqmEgp: 2200,
     equipmentCostEgp: 18000,
@@ -132,7 +132,7 @@ export const SECTORS: BusinessSector[] = [
     id: "mini_retail_shop",
     nameAr: "محل تجزئة مصغّر / ميني ماركت",
     nameEn: "Neighborhood Mini-Retail & Convenience Shop",
-    icon: "??",
+    icon: "🏪",
     recommendedAreaSqm: 18,
     fitoutPerSqmEgp: 2500,
     equipmentCostEgp: 25000,
@@ -146,9 +146,9 @@ export const SECTORS: BusinessSector[] = [
   },
   {
     id: "specialty_cafe",
-    nameAr: "🧋 كافيه ومحمصة قهوة مختصة",
+    nameAr: "كافيه ومحمصة قهوة مختصة",
     nameEn: "Specialty Coffee & Roastery",
-    icon: "☕",
+    icon: "🧋",
     recommendedAreaSqm: 85,
     fitoutPerSqmEgp: 14000,
     equipmentCostEgp: 650000,
@@ -251,7 +251,7 @@ export const SECTORS: BusinessSector[] = [
   },
   {
     id: "gym_fitness",
-    nameAr: "🏋️ نادي رياضي ولياقة بدنية (Gym)",
+    nameAr: "نادي رياضي ولياقة بدنية (Gym)",
     nameEn: "Fitness Club & Boutique Gym",
     icon: "🏋️",
     recommendedAreaSqm: 280,
