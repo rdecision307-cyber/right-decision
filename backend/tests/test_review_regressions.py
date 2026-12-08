@@ -114,3 +114,59 @@ def test_source_files_contain_no_corrupted_arabic_placeholders():
                 if pattern.search(line):
                     offenders.append(f"{path.relative_to(REPO_ROOT)}:{lineno}")
     assert offenders == [], f"Corrupted '????' placeholders found: {offenders}"
+
+def test_feasibility_payback_and_roi_include_property_deposit():
+    from app.feasibility import FinancialInputs, calculate_feasibility
+    report = calculate_feasibility(
+        FinancialInputs(
+            capex=300_000,
+            property_deposit=60_000,
+            monthly_rent=20_000,
+            monthly_salaries=30_000,
+            average_order_value=200,
+            variable_cost_per_unit=60,
+            expected_monthly_units=500,
+        ),
+        available_budget=400_000,
+    )
+    # Total startup = 360,000; monthly net = 500*(200-60) - 50,000 = 20,000 -> payback = 18.0 months
+    assert report.total_capex == 360_000
+    assert report.payback_months == 18.0
+    assert report.annual_roi_percent == 66.67
+    assert report.budget_surplus_or_deficit == 40_000
+
+
+def test_workspace_multi_agent_recomputes_server_side_metrics(tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    client = TestClient(create_app(database_path=tmp_path / "test.db", require_auth=False))
+    res = client.post(
+        "/api/workspace/multi-agent",
+        json={
+            "lang": "en",
+            "sectorName": "Specialty Cafe",
+            "locationName": "1st District - 6th of October",
+            "areaSqm": 80,
+            "dealType": "rent",
+            "budgetEgp": 500000,
+            "initialCapexEgp": 300000,
+            "propertyDepositEgp": 60000,
+            "totalStartupCostEgp": 999999,
+            "expectedMonthlyRevenueEgp": 120000,
+            "cogsEgp": 36000,
+            "totalMonthlyPayrollEgp": 34000,
+            "monthlyRentEgp": 20000,
+            "extraMonthlyOpexEgp": 10000,
+            "netMonthlyProfitEgp": 999999,
+            "breakEvenMonths": 1.0,
+            "annualRoiPercent": 999.0,
+            "locationFitScore": 82,
+            "competitionIndex": 55,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    serialized = str(body)
+    assert "18.0" in serialized or "20,000" in serialized
+    assert "999,999" not in serialized and "999999" not in serialized

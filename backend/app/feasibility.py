@@ -7,6 +7,7 @@ class FinancialInputs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     capex: float = Field(default=0.0, ge=0)
+    property_deposit: float = Field(default=0.0, ge=0)
     monthly_rent: float = Field(default=0.0, ge=0)
     monthly_salaries: float = Field(default=0.0, ge=0)
     monthly_utilities: float = Field(default=0.0, ge=0)
@@ -66,7 +67,7 @@ def calculate_feasibility(
         + inputs.other_fixed_costs,
         2,
     )
-    total_capex = round(inputs.capex, 2)
+    total_capex = round(inputs.capex + inputs.property_deposit, 2)
     aov = round(inputs.average_order_value, 2)
     var_cost = round(inputs.variable_cost_per_unit, 2)
     unit_margin = round(aov - var_cost, 2)

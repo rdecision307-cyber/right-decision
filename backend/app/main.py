@@ -107,22 +107,25 @@ def _deterministic_verdict(profit: float, gap: float, startup: float, breakeven_
 
 class WorkspaceMultiAgentRequest(BaseModel):
     lang: str = Field(default="ar", pattern="^(ar|en)$")
-    sectorName: str = Field(default="مشروع تجاري", min_length=1, max_length=120)
-    locationName: str = Field(default="6 أكتوبر / الشيخ زايد", min_length=1, max_length=120)
-    budgetEgp: float = Field(default=0, ge=0, le=1_000_000_000)
-    totalStartupCostEgp: float = Field(default=0, ge=0, le=1_000_000_000)
-    expectedMonthlyRevenueEgp: float = Field(default=0, ge=0, le=500_000_000)
-    totalMonthlyPayrollEgp: float = Field(default=0, ge=0, le=100_000_000)
-    monthlyRentEgp: float = Field(default=0, ge=0, le=100_000_000)
-    netMonthlyProfitEgp: float = Field(default=0, ge=-500_000_000, le=500_000_000)
-    breakEvenMonths: Optional[float] = Field(default=None, ge=0, le=9999)
-    annualRoiPercent: float = Field(default=0, ge=-1000, le=10000)
-    locationFitScore: int = Field(default=75, ge=0, le=100)
-    competitionIndex: int = Field(default=65, ge=0, le=100)
-    compareSummary: str = Field(default="", max_length=1000)
-
-
-WorkspaceMultiAgentRequest.model_rebuild()
+    sectorName: str = Field(min_length=1, max_length=120)
+    locationName: str = Field(min_length=1, max_length=120)
+    areaSqm: float | None = Field(default=None, gt=0)
+    dealType: str | None = Field(default=None, pattern="^(rent|buy)$")
+    budgetEgp: float = Field(ge=0)
+    initialCapexEgp: float | None = Field(default=None, ge=0)
+    propertyDepositEgp: float | None = Field(default=None, ge=0)
+    totalStartupCostEgp: float = Field(ge=0)
+    expectedMonthlyRevenueEgp: float = Field(ge=0)
+    cogsEgp: float | None = Field(default=None, ge=0)
+    totalMonthlyPayrollEgp: float = Field(ge=0)
+    monthlyRentEgp: float = Field(ge=0)
+    extraMonthlyOpexEgp: float = Field(default=0.0, ge=0)
+    netMonthlyProfitEgp: float
+    breakEvenMonths: float | None = Field(default=None, ge=0)
+    annualRoiPercent: float
+    locationFitScore: float = Field(ge=0, le=100)
+    competitionIndex: float = Field(ge=0, le=100)
+    compareSummary: str | None = Field(default=None, max_length=800)
 
 
 def create_app(
@@ -448,34 +451,77 @@ def create_app(
         sector = payload.sectorName
         location = payload.locationName
         budget = payload.budgetEgp
-        startup = payload.totalStartupCostEgp
         rev = payload.expectedMonthlyRevenueEgp
         payroll = payload.totalMonthlyPayrollEgp
         rent = payload.monthlyRentEgp
-        profit = payload.netMonthlyProfitEgp
-        be = payload.breakEvenMonths
-        roi = payload.annualRoiPercent
+        extra_opex = payload.extraMonthlyOpexEgp or 0.0
         fit = payload.locationFitScore
         comp = payload.competitionIndex
         comp_sum = payload.compareSummary
 
-        # RD-05: تمرير كامل المدخلات المالية والملف التجاري والتقرير الحتمي إلى السياق
+        if payload.initialCapexEgp is not None or payload.propertyDepositEgp is not None:
+            capex_val = payload.initialCapexEgp or 0.0
+            deposit_val = payload.propertyDepositEgp or 0.0
+            startup = round(capex_val + deposit_val, 2)
+        else:
+            capex_val = payload.totalStartupCostEgp
+            deposit_val = 0.0
+            startup = round(payload.totalStartupCostEgp, 2)
+
+        if payload.cogsEgp is not None:
+            cogs_val = payload.cogsEgp
+        else:
+            implied_cogs = round(rev - rent - payroll - extra_opex - payload.netMonthlyProfitEgp, 2)
+            cogs_val = max(0.0, implied_cogs)
+
+        server_report = calculate_feasibility(
+            FinancialInputs(
+                capex=capex_val,
+                property_deposit=deposit_val,
+                monthly_rent=rent,
+                monthly_salaries=payroll,
+                other_fixed_costs=round(cogs_val + extra_opex, 2),
+                average_order_value=rev if rev > 0 else 1.0,
+                variable_cost_per_unit=0.0,
+                expected_monthly_units=1.0 if rev > 0 else 0.0,
+            ),
+            currency="EGP",
+            available_budget=budget,
+        )
+        profit = server_report.base_monthly_net_profit
+        be = server_report.payback_months
+        roi = server_report.annual_roi_percent if server_report.annual_roi_percent is not None else 0.0
+        capital_gap = (
+            server_report.budget_surplus_or_deficit
+            if server_report.budget_surplus_or_deficit is not None
+            else round(budget - startup, 2)
+        )
+
         context = {
             "language": payload.lang,
-            "business_profile": {"sector": sector, "target_zone": location},
+            "business_profile": {
+                "sector": sector,
+                "target_zone": location,
+                "area_sqm": payload.areaSqm,
+                "deal_type": payload.dealType,
+            },
             "financial_inputs": {
                 "budget_egp": budget,
+                "initial_capex_egp": capex_val,
+                "property_deposit_egp": deposit_val,
                 "monthly_rent_egp": rent,
                 "monthly_payroll_egp": payroll,
+                "extra_monthly_opex_egp": extra_opex,
                 "expected_monthly_revenue_egp": rev,
             },
             "deterministic_feasibility": {
                 "budget_egp": budget,
                 "total_startup_cost_egp": startup,
-                "capital_gap_egp": budget - startup,
+                "capital_gap_egp": capital_gap,
                 "expected_monthly_revenue_egp": rev,
                 "monthly_rent_egp": rent,
                 "monthly_payroll_egp": payroll,
+                "extra_monthly_opex_egp": extra_opex,
                 "net_monthly_profit_egp": profit,
                 "break_even_months": be,
                 "annual_roi_percent": roi,
