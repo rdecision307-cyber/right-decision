@@ -202,8 +202,8 @@ export default function DashboardWorkspacePage() {
         calculateFeasibility({
           sectorId,
           locationId: loc.id,
-          budgetEgp,
-          areaSqm,
+          budgetEgp: Math.max(10000, budgetEgp || 100000),
+          areaSqm: Math.max(6, areaSqm || selectedSector.recommendedAreaSqm),
           dealType,
           customStaff: staff,
           extraMonthlyExpensesEgp,
@@ -346,7 +346,12 @@ export default function DashboardWorkspacePage() {
         return;
       }
       const data: MultiAgentResponse = await resp.json();
-      setAiResult(data);
+      const activeArea = Math.max(6, areaSqm || selectedSector.recommendedAreaSqm);
+      if (activeArea !== selectedSector.recommendedAreaSqm) {
+        setAiResult(buildLocalCouncilFallback());
+      } else {
+        setAiResult(data);
+      }
     } catch {
       setAiResult(buildLocalCouncilFallback());
     } finally {
