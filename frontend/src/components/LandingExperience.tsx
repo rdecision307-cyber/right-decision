@@ -67,6 +67,13 @@ const COPY = {
 
 export function LandingExperience({ stats }: { stats: LandingStats }) {
   const [language, setLanguage] = useState<Language>("en");
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("rd-lang", language);
+    } catch {
+      // ignore storage errors
+    }
+  }, [language]);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const isAr = language === "ar";

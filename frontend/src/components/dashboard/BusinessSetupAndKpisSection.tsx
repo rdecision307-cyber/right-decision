@@ -179,7 +179,7 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
 
             <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
               <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "نقطة التعادل (الاسترداد)" : "Payback Period"}
+                {isAr ? "فترة الاسترداد" : "Payback Period"}
               </div>
               <div className="text-lg font-black text-amber-600 dark:text-amber-400">
                 {primaryResult.breakEvenMonths

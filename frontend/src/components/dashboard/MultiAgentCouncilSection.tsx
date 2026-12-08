@@ -2,7 +2,7 @@
 
 import type { DashboardSharedProps } from "./types";
 export function MultiAgentCouncilSection(props: DashboardSharedProps) {
-  const { isAr, cardCls, darkMode, aiLoading, aiResult, aiError, runMultiAgentCouncil, roleTitles: ROLE_TITLES } = props;
+  const { isAr, cardCls, darkMode, aiResult, aiError, roleTitles: ROLE_TITLES } = props;
   return (<>
         {/* ==================== MULTI-AGENT AI COUNCIL PANEL ==================== */}
         {(aiResult || aiError) && (
@@ -10,7 +10,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <span className="text-xs font-black text-[#ff8d54] uppercase tracking-wider">
-                  {isAr ? "???? ?????????? ????? ????? ???????" : "MULTI-AGENT ADVISORY COUNCIL (GROUNDED ENGINE)"}
+                  {isAr ? "مجلس المستشارين متعدد الوكلاء (محرك مُؤسَّس على الأدلة)" : "MULTI-AGENT ADVISORY COUNCIL (GROUNDED ENGINE)"}
                 </span>
                 <h2 className="text-lg font-black">
                   {aiResult?.provider === "deterministic-heuristic-engine"
@@ -65,7 +65,7 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                               {meta.badge} {isAr ? meta.ar : meta.en}
                             </span>
                             <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#1769AA]/15 text-[#1769AA] dark:text-sky-300">
-                              {isAr && String(agent.status).toLowerCase() === "completed" ? "?????" : agent.status}
+                              {isAr ? (String(agent.status).toLowerCase() === "completed" ? "مكتمل" : "فشل") : agent.status}
                             </span>
                           </div>
                           <p className="text-xs leading-relaxed mb-2 opacity-90">{agent.summary}</p>

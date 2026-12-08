@@ -118,6 +118,14 @@ export default function DashboardWorkspacePage() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isAr ? "rtl" : "ltr";
+    try {
+      // Persist the language so Landing, Login and Dashboard agree on it (read by login and layout init).
+      window.localStorage.setItem("rd-lang", lang);
+    } catch {
+      // ignore storage errors
+    }
+    // Intentional reset when the language changes: clears council output rendered in the old language.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAiResult(null);
     setAiError("");
   }, [lang, isAr]);
@@ -285,7 +293,7 @@ export default function DashboardWorkspacePage() {
           status: "completed",
           summary: isAr
             ? `تكلفة التأسيس ${capex} ج.م، الإيجار ${rent} ج.م/شهر، الرواتب ${payroll} ج.م/شهر، وصافي الربح المتوقع ${profit} ج.م/شهر.`
-            : `Startup CAPEX ${capex} EGP, rent ${rent} ${isAr ? "?.?/???" : "EGP/mo"}, payroll ${payroll} EGP/mo, projected net profit ${profit} EGP/mo.`,
+            : `Startup CAPEX ${capex} EGP, rent ${rent} ${isAr ? "ج.م/شهر" : "EGP/mo"}, payroll ${payroll} EGP/mo, projected net profit ${profit} EGP/mo.`,
           numeric_grounding_score: 100
         },
         {
@@ -313,6 +321,8 @@ export default function DashboardWorkspacePage() {
 
   useEffect(() => {
     if (aiResult && aiResult.provider === "RightDecision Deterministic Grounded Engine") {
+      // Local fallback is re-derived from current inputs; it is external-state sync, not a cascade.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAiResult(buildLocalCouncilFallback());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

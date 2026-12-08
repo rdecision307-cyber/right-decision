@@ -12,7 +12,7 @@ RIGHT DECISION strictly separates **Deterministic Financial & Spatial Computatio
 ## 2. Automated Evaluation Suite Results (`backend/tests/test_ai_evaluation.py`)
 | Evaluation Category | Test Cases | Pass Rate | Measured Guarantee |
 |---|---:|---:|---|
-| Deterministic Numeric Extraction & Grounding | 10 | **100% (10/10)** | 100% detection of ungrounded numbers (`980,000`, `67%`, `42.5%`); 0 false positives within 1.5% rounding tolerance |
+| Deterministic Numeric Extraction & Grounding | 10 | **100% (10/10)** | 100% detection of ungrounded numbers (`980,000`, `67%`, `42.5%`); 0 false positives within the rounding tolerance of the build measured here (1.5%). **Post-review note:** the tolerance was tightened to 0.5% and the benchmark must be re-run before this figure is quoted for the current build |
 | Credential Header Security & Async HTTP Transport | 4 | **100% (4/4)** | 0 API keys in URLs or error logs; non-blocking `httpx.AsyncClient` execution |
 | Multi-Agent Orchestration (`demo`, `none`, Quarantine) | 3 | **100% (3/3)** | Automatic quarantine of hallucinated facts; 5-agent synthesis verified |
 | Proxy-Aware Rate Limiting (`X-Forwarded-For`) | 2 | **100% (2/2)** | Distinct clients behind proxy isolated; left-most header spoofing blocked |

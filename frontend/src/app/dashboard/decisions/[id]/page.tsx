@@ -173,7 +173,7 @@ function DecisionDetailsContent({ params }: { params: Promise<{ id: string }> })
                 </label>
                 <select
                   id="decision-status"
-                  value={arabic && String(decision.status).toLowerCase() === "completed" ? "?????" : decision.status}
+                  value={arabic && String(decision.status).toLowerCase() === "completed" ? "مكتمل" : decision.status}
                   onChange={handleStatusChange}
                   disabled={statusSaving || deleting}
                 >

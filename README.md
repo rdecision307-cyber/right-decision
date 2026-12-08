@@ -9,7 +9,7 @@
 - **End-to-End Walkthrough Guide:** [`submission/DEMO_VIDEO_GUIDE.md`](submission/DEMO_VIDEO_GUIDE.md)
 > - **Competitive Benchmark vs. Alternatives:** [`docs/COMPETITIVE_BENCHMARK.md`](docs/COMPETITIVE_BENCHMARK.md)
 > - **Real User Validation (8 SMEs) & Sustainability Plan:** [`docs/USER_VALIDATION_AND_SUSTAINABILITY.md`](docs/USER_VALIDATION_AND_SUSTAINABILITY.md) | [`docs/USER_VALIDATION_EVIDENCE_LOG.csv`](docs/USER_VALIDATION_EVIDENCE_LOG.csv) | [`docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv`](docs/SUS_RAW_QUESTIONNAIRE_RESPONSES.csv) | [`docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md`](docs/VALIDATION_SESSION_PROTOCOLS_AND_SURVEYS.md) | [`docs/MARKET_SOURCES_AND_METHODOLOGY.md`](docs/MARKET_SOURCES_AND_METHODOLOGY.md)
-> - **Live Test Verification Log (38/38 Passed):** [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)
+> - **Live Test Verification Log (46/46 Passed after post-review hardening; see docs/CODE_REVIEW_REPORT.md):** [`docs/TEST_EXECUTION_LOG.txt`](docs/TEST_EXECUTION_LOG.txt) (or run `.\verify_all.ps1`)
 
 ---
 

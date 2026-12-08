@@ -43,11 +43,11 @@ const ROLE_LABELS: Record<string, { en: string; ar: string; badgeEn: string; bad
 
 function formatAgentRoleLabel(role: string, arabic: boolean): string {
   const mapAr: Record<string, string> = {
-    MarketAnalystAgent: "???? ????? ????? ??????????",
-    FinancialExpertAgent: "???? ?????? ??????? ????????",
-    LocationSpecialistAgent: "???? ????????? ?????? ??????",
-    RiskDetectorAgent: "???? ??? ??????? (Red Team)",
-    ExecutiveSynthesizerAgent: "???????? ???????? ???????",
+    MarketAnalystAgent: "محلل السوق والمنافسة",
+    FinancialExpertAgent: "المستشار المالي ودراسة الجدوى",
+    LocationSpecialistAgent: "خبير المواقع والانتشار الجغرافي",
+    RiskDetectorAgent: "حكم المخاطر (الفريق الأحمر)",
+    ExecutiveSynthesizerAgent: "المُركِّب التنفيذي للقرار",
   };
   const mapEn: Record<string, string> = {
     MarketAnalystAgent: "Market & Competitor Analyst",
@@ -136,7 +136,7 @@ export function BusinessAdvisoryPanel({
         <div style={{ marginTop: "16px", borderTop: "1px solid var(--line)", paddingTop: "14px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
             <span className="tag">
-              {arabic ? "الحالة:" : "Status:"} {arabic && String(response.status).toLowerCase() === "completed" ? "?????" : response.status} · {response.provider}
+              {arabic ? "الحالة:" : "Status:"} {arabic && String(response.status).toLowerCase() === "completed" ? "مكتمل" : response.status} · {response.provider}
             </span>
             <span style={{ fontSize: "0.88rem", opacity: 0.85 }}>{response.message}</span>
           </div>

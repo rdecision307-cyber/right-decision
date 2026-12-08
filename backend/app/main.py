@@ -96,6 +96,15 @@ def _extract_token(request: Request) -> str:
     return request.cookies.get("rd_session", "").strip()
 
 
+def _deterministic_verdict(profit: float, gap: float, startup: float, breakeven_months: float | None) -> str:
+    """GO / REVISE / HIGH_RISK, mirroring the frontend rules exactly."""
+    if profit <= 0 or gap < -0.25 * startup:
+        return "HIGH_RISK"
+    if gap < 0 or (breakeven_months is not None and breakeven_months > 28):
+        return "REVISE"
+    return "GO"
+
+
 class WorkspaceMultiAgentRequest(BaseModel):
     lang: str = Field(default="ar", pattern="^(ar|en)$")
     sectorName: str = Field(default="مشروع تجاري", min_length=1, max_length=120)
@@ -490,12 +499,15 @@ def create_app(
         p_share = round((payroll / rev) * 100, 1) if rev > 0 else 0
         r_share = round((rent / rev) * 100, 1) if rev > 0 else 0
 
+        # Same decision rules as the frontend feasibility engine (octoberZayedData.calculateFeasibility),
+        # so the fallback verdict can never contradict the verdict shown next to it.
+        verdict = _deterministic_verdict(profit, gap, startup, be)
+        verdict_ar = {"GO": "GO — جدوى مالية مقبولة", "REVISE": "REVISE — يُنصح بتعديل التمويل أو المساحة قبل التعاقد", "HIGH_RISK": "HIGH_RISK — مخاطرة مرتفعة، لا يُنصح بالتعاقد بهذه الأرقام"}[verdict]
+        verdict_en = {"GO": "GO — financially viable", "REVISE": "REVISE — adjust capital or area before signing", "HIGH_RISK": "HIGH_RISK — elevated risk; do not sign on these numbers"}[verdict]
         synth = (
-            f"الخلاصة الحتمية لـ ({sector}) في ({location}): "
-            + (f"المؤشرات إيجابية (GO) بعائد {roi}% واسترداد {be_txt}." if (profit > 0 and gap >= 0) else "يُنصح بتعديل التمويل أو المساحة (REVISE) قبل التعاقد.")
+            f"الخلاصة الحتمية لـ ({sector}) في ({location}): {verdict_ar} (عائد {roi}%، استرداد {be_txt})."
             if is_ar else
-            f"Deterministic Verdict for ({sector}) in ({location}): "
-            + (f"Viable (GO) with {roi}% ROI and {be_txt} payback." if (profit > 0 and gap >= 0) else "REVISE — Adjust capital or area before signing.")
+            f"Deterministic Verdict for ({sector}) in ({location}): {verdict_en} ({roi}% ROI, payback {be_txt})."
         )
 
         findings = [

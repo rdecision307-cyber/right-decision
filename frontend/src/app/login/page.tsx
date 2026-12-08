@@ -13,6 +13,8 @@ export default function LoginPage() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("rd-lang");
+      // Syncing with the saved preference on mount is the intended use of this effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved === "en") setArabic(false);
       else if (saved === "ar") setArabic(true);
     } catch {}

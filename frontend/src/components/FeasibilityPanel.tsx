@@ -124,13 +124,13 @@ export function FeasibilityPanel({
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", margin: "10px 0 14px" }}>
         <button type="button" className="button button-quiet" onClick={() => applyPreset("micro")}>
-          {arabic ? "نموذج مشروع صغير جداً (35,000 ج.م)" : "? Micro Preset (35,000 EGP)"}
+          {arabic ? "نموذج مشروع صغير جداً (35,000 ج.م)" : "🔹 Micro Preset (35,000 EGP)"}
         </button>
         <button type="button" className="button button-quiet" onClick={() => applyPreset("small")}>
-          {arabic ? "نموذج مشروع صغير (120,000 ج.م)" : "?? Small Shop Preset (120,000 EGP)"}
+          {arabic ? "نموذج مشروع صغير (120,000 ج.م)" : "🏪 Small Shop Preset (120,000 EGP)"}
         </button>
         <button type="button" className="button button-quiet" onClick={() => applyPreset("large")}>
-          {arabic ? "نموذج استثمار كبير (950,000 ج.م)" : "?? Large Venture Preset (950,000 EGP)"}
+          {arabic ? "نموذج استثمار كبير (950,000 ج.م)" : "🏢 Large Venture Preset (950,000 EGP)"}
         </button>
       </div>
 

@@ -88,7 +88,15 @@ AGENT_SPECS: tuple[tuple[str, str], ...] = (
 )
 
 _NUMBER_TOKEN_RE = re.compile(r"(?<![A-Za-z_])\d+(?:,\d{3})*(?:\.\d+)?%?")
-_BENIGN_NUMBERS = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 10.0, 12.0, 24.0, 30.0, 36.0, 50.0, 100.0}
+_BENIGN_NUMBERS = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 10.0, 100.0}
+# Relative tolerance for rounding differences. Kept tight (0.5%) because a 1.5% band
+# accepted fabricated money figures (e.g. 84,500 EGP accepted against a real 84,000).
+_NUMERIC_TOLERANCE = 0.005
+
+_QUARANTINE_NOTICE = {
+    "en": "Summary withheld: it contained numeric claims that could not be verified against the deterministic inputs.",
+    "ar": "تم حجب الملخص لاحتوائه على أرقام تعذّر التحقق منها من المدخلات الحتمية.",
+}
 
 
 def _parse_numeric_token(token: str) -> float | None:
@@ -141,8 +149,8 @@ def _is_number_grounded(val: float, allowed: set[float]) -> bool:
     for ref in allowed:
         if ref == 0:
             continue
-        # Tolerate rounding differences within 1.5% (e.g., 14285.7 vs 14286)
-        if abs(rounded - ref) / max(abs(ref), 1.0) <= 0.015:
+        # Tolerate only rounding differences (e.g., 14285.7 vs 14286)
+        if abs(rounded - ref) / max(abs(ref), 1.0) <= _NUMERIC_TOLERANCE:
             return True
     return False
 
@@ -150,8 +158,14 @@ def _is_number_grounded(val: float, allowed: set[float]) -> bool:
 def verify_ai_numeric_grounding(
     output: dict,
     decision_context: dict,
+    lang: str = "en",
 ) -> tuple[dict, list[str], float, int]:
-    """Audit numbers in AI-generated text against deterministic context and quarantine ungrounded claims."""
+    """Audit numbers in AI text against the deterministic context and quarantine ungrounded claims.
+
+    Every text field is checked. Any item with an unverifiable number is withheld: facts and
+    key points move to assumptions with a quarantine label, and an unverifiable summary is
+    replaced by a neutral notice (the original text is kept in assumptions for audit).
+    """
     allowed = extract_allowed_numbers(decision_context)
     ungrounded: list[str] = []
     checked_count = 0
@@ -170,25 +184,30 @@ def verify_ai_numeric_grounding(
                     ungrounded.append(tok)
         return bad_tokens
 
+    demoted_assumptions: list[str] = [str(a) for a in (output.get("assumptions", []) or [])]
+
     summary = str(output.get("summary", ""))
-    _scan_text(summary)
+    summary_bad = _scan_text(summary)
+    if summary_bad:
+        demoted_assumptions.append(f"[Unverified numeric claim quarantined: {', '.join(summary_bad)}] {summary}")
+        notice_lang = "ar" if str(lang).lower().startswith("ar") else "en"
+        summary = _QUARANTINE_NOTICE[notice_lang]
 
     cleaned_points: list[str] = []
     for pt in output.get("key_points", []) or []:
         pt_str = str(pt)
-        _scan_text(pt_str)
-        cleaned_points.append(pt_str)
+        bad = _scan_text(pt_str)
+        if bad:
+            demoted_assumptions.append(f"[Unverified numeric claim quarantined: {', '.join(bad)}] {pt_str}")
+        else:
+            cleaned_points.append(pt_str)
 
     verified_facts: list[str] = []
-    demoted_assumptions: list[str] = [str(a) for a in (output.get("assumptions", []) or [])]
-
     for fact in output.get("facts", []) or []:
         fact_str = str(fact)
         bad = _scan_text(fact_str)
         if bad:
-            demoted_assumptions.append(
-                f"[Unverified numeric claim quarantined: {', '.join(bad)}] {fact_str}"
-            )
+            demoted_assumptions.append(f"[Unverified numeric claim quarantined: {', '.join(bad)}] {fact_str}")
         else:
             verified_facts.append(fact_str)
 
@@ -421,9 +440,16 @@ def _compact_context(ctx: dict) -> dict:
         else:
             out[k] = v
     raw = json.dumps(out, ensure_ascii=False, default=str)
-    if len(raw) > 7000:
-        return json.loads(raw[:7000] + '"}') if False else {"summary_context": raw[:7000]}
-    return out
+    if len(raw) <= 7000:
+        return out
+    # Keep whole top-level keys only, so the model never receives a JSON fragment cut mid-value.
+    kept: dict = {}
+    for k, v in out.items():
+        candidate = {**kept, k: v}
+        if len(json.dumps(candidate, ensure_ascii=False, default=str)) > 7000:
+            break
+        kept = candidate
+    return kept or {"summary_context": str(out)[:3000]}
 
 
 def _normalize_agent_dict(raw: Any) -> dict:
@@ -478,7 +504,7 @@ async def orchestrate_decision_agents(decision_context: dict, provider: Any | No
     total_chk = 0
     synthesis = ""
 
-    # ???? ????: ??? ???? ???? ????? ?????????? ?????? ????? ?????? ???????? ?????? ????? ?? 8 ????? ??? ?????
+    # المسار الأول: تشغيل المجلس كاملاً في طلب واحد لتقليل زمن الاستجابة وعدد الطلبات
     if isinstance(active, OpenAICompatibleProvider):
         try:
             batch_instruction = (
@@ -505,8 +531,11 @@ async def orchestrate_decision_agents(decision_context: dict, provider: Any | No
                         if role.lower() in k.lower():
                             role_raw = v
                             break
-                norm = _normalize_agent_dict(role_raw or {"summary": raw_batch.get("summary", "") if isinstance(raw_batch, dict) else ""})
-                out, ug, sc, chk = verify_ai_numeric_grounding(norm, decision_context)
+                if role_raw is None:
+                    findings.append(AgentFinding(agent_role=role, status="failed", error="Advisor missing from batch response."))
+                    continue
+                norm = _normalize_agent_dict(role_raw)
+                out, ug, sc, chk = verify_ai_numeric_grounding(norm, decision_context, req_lang)
                 total_chk += chk
                 for tok in ug:
                     if tok not in all_ug:
@@ -531,7 +560,7 @@ async def orchestrate_decision_agents(decision_context: dict, provider: Any | No
         for role, instruction in AGENT_SPECS:
             try:
                 raw = await _invoke_provider(active, {"agent_role": role, "instruction": instruction, "context": compact_ctx, "language": req_lang})
-                out, ug, sc, chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw), decision_context)
+                out, ug, sc, chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw), decision_context, req_lang)
                 total_chk += chk
                 for tok in ug:
                     if tok not in all_ug:
@@ -544,7 +573,7 @@ async def orchestrate_decision_agents(decision_context: dict, provider: Any | No
         if completed:
             try:
                 raw_s = await _invoke_provider(active, {"agent_role": "ExecutiveAdvisorSynthesizer", "instruction": "Synthesize findings across all advisors.", "context": {"decision": compact_ctx, "agent_findings": [f.model_dump() for f in completed]}, "language": req_lang})
-                s_out, s_ug, s_sc, s_chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw_s), decision_context)
+                s_out, s_ug, s_sc, s_chk = verify_ai_numeric_grounding(_normalize_agent_dict(raw_s), decision_context, req_lang)
                 total_chk += s_chk
                 for tok in s_ug:
                     if tok not in all_ug:

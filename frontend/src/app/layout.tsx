@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "A clearer way forward. Bring your data, goals, and options together to make your next move the right one.",
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("rd-theme");var theme=t==="light"?"light":"dark";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";}})();`;
+const themeInitScript = `(function(){try{var t=localStorage.getItem("rd-theme");var theme=t==="light"?"light":"dark";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;var l=localStorage.getItem("rd-lang");if(l==="ar"||l==="en"){document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.style.colorScheme="dark";}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
