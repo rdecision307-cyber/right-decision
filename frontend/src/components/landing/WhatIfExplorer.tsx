@@ -121,7 +121,7 @@ function computeBudgetRange(pool: readonly CommercialLocation[], sectorId: strin
           sectorId,
           locationId: l.id,
           budgetEgp: 0,
-          areaSqm,
+          areaSqm: sector.recommendedAreaSqm,
           dealType: "rent",
           customStaff: sector.defaultStaff,
           extraMonthlyExpensesEgp: 0,
