@@ -22,6 +22,7 @@ export interface MultiAgentResponse {
   message: string;
   findings: AgentFindingItem[];
   synthesis: string;
+  grounding_warnings?: string[];
 }
 
 export interface DashboardSharedProps {

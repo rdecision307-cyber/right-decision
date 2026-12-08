@@ -56,10 +56,11 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
-              <label className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "القطاع التجاري (12 نشاط)" : "Business Sector (12 Sectors)"}
+              <label htmlFor="rd-sector-select" className="block text-xs font-bold mb-1 opacity-80">
+                {isAr ? `?????? ??????? (${SECTORS.length} ?????)` : `Business Sector (${SECTORS.length} Sectors)`}
               </label>
               <select
+                id="rd-sector-select"
                 value={sectorId}
                 onChange={(e) => handleSectorChange(e.target.value)}
                 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}
@@ -73,42 +74,46 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "النطاق الجغرافي" : "Geographic Zone"}
+              <label htmlFor="rd-city-filter" className="block text-xs font-bold mb-1 opacity-80">
+                {isAr ? "?????? ????????" : "Geographic Zone"}
               </label>
               <select
+                id="rd-city-filter"
                 value={cityFilter}
                 onChange={(e) => setCityFilter(e.target.value as "all" | "october" | "zayed")}
                 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}
               >
-                <option value="all">{isAr ? "الكل (6 أكتوبر + الشيخ زايد - 47)" : "All (October + Zayed - 47)"}</option>
-                <option value="october">{isAr ? "مدينة 6 أكتوبر فقط" : "6th of October City Only"}</option>
-                <option value="zayed">{isAr ? "مدينة الشيخ زايد فقط" : "El Sheikh Zayed Only"}</option>
+                <option value="all">{isAr ? "???? (6 ?????? + ????? ???? - 47)" : "All (October + Zayed - 47)"}</option>
+                <option value="october">{isAr ? "????? 6 ?????? ???" : "6th of October City Only"}</option>
+                <option value="zayed">{isAr ? "????? ????? ???? ???" : "El Sheikh Zayed Only"}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "رأس المال المتاح (EGP)" : "Available Capital (EGP)"}
+              <label htmlFor="rd-budget-input" className="block text-xs font-bold mb-1 opacity-80">
+                {isAr ? "??? ????? ?????? (EGP)" : "Available Capital (EGP)"}
               </label>
               <input
+                id="rd-budget-input"
                 type="number"
+                min={0}
                 step={100000}
                 value={budgetEgp}
-                onChange={(e) => setBudgetEgp(Number(e.target.value) || 0)}
+                onChange={(e) => setBudgetEgp(Math.max(0, Number(e.target.value) || 0))}
                 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1 opacity-80">
-                {isAr ? "المساحة المطلوبة (م²)" : "Target Area (m²)"}
+              <label htmlFor="rd-area-input" className="block text-xs font-bold mb-1 opacity-80">
+                {isAr ? "??????? ???????? (??)" : "Target Area (m?)"}
               </label>
               <input
+                id="rd-area-input"
                 type="number"
-                min={25}
+                min={5}
                 value={areaSqm}
-                onChange={(e) => setAreaSqm(Number(e.target.value) || 50)}
+                onChange={(e) => setAreaSqm(Math.max(5, Number(e.target.value) || 25))}
                 className={`w-full rounded-xl border px-3 py-2 text-sm font-bold ${inputCls}`}
               />
             </div>

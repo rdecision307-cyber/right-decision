@@ -23,7 +23,13 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                 </h2>
               </div>
               {aiResult && (
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                <span
+                  className={`text-xs font-bold px-3 py-1 rounded-full ${
+                    aiResult.executed && aiResult.status === "completed"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      : "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                  }`}
+                >
                   {aiResult.message}
                 </span>
               )}
@@ -68,7 +74,19 @@ export function MultiAgentCouncilSection(props: DashboardSharedProps) {
                               {isAr ? (String(agent.status).toLowerCase() === "completed" ? "مكتمل" : "فشل") : agent.status}
                             </span>
                           </div>
-                          <p className="text-xs leading-relaxed mb-2 opacity-90">{agent.summary}</p>
+                          {agent.summary && (
+                            <p className="text-xs leading-relaxed mb-2 opacity-90">{agent.summary}</p>
+                          )}
+                          {agent.error && (
+                            <p className="text-xs font-bold text-red-600 dark:text-red-400 mb-2">
+                              {agent.error}
+                            </p>
+                          )}
+                          {agent.ungrounded_numbers && agent.ungrounded_numbers.length > 0 && (
+                            <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
+                              {isAr ? "????? ????? ??????/?????:" : "Unverified figures:"} {agent.ungrounded_numbers.join(", ")}
+                            </p>
+                          )}
                           {agent.key_points && agent.key_points.length > 0 && (
                             <ul className={`space-y-1 text-xs font-semibold ${darkMode ? "text-emerald-300" : "text-emerald-700"}`}>
                               {agent.key_points.map((pt, i) => (

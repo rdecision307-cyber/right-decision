@@ -147,6 +147,20 @@ export default function DashboardWorkspacePage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (cityFilter === "all") return;
+    const cityLocs = LOCATIONS.filter((loc) => loc.city === cityFilter);
+    if (cityLocs.length === 0) return;
+    const currentLoc = LOCATIONS.find((loc) => loc.id === selectedLocationId);
+    if (!currentLoc || currentLoc.city !== cityFilter) {
+      setSelectedLocationId(cityLocs[0].id);
+    }
+    const currentPinA = LOCATIONS.find((loc) => loc.id === pinAId);
+    if (!currentPinA || currentPinA.city !== cityFilter) {
+      setPinAId(cityLocs[0].id);
+    }
+  }, [cityFilter, selectedLocationId, pinAId, setSelectedLocationId, setPinAId]);
+
   const handleSectorChange = (newSectorId: string) => {
     setSectorId(newSectorId);
     const found = SECTORS.find((s) => s.id === newSectorId) || SECTORS[0];
@@ -210,7 +224,7 @@ export default function DashboardWorkspacePage() {
         calculateFeasibility({
           sectorId,
           locationId: loc.id,
-          budgetEgp: Math.max(10000, budgetEgp || 100000),
+          budgetEgp,
           areaSqm: Math.max(6, areaSqm || (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm),
           dealType,
           customStaff: staff,
@@ -364,15 +378,40 @@ export default function DashboardWorkspacePage() {
           compareSummary,
         }),
       });
-      if (resp.status === 401 || !resp.ok) {
-        setAiResult(buildLocalCouncilFallback());
+      if (resp.status === 401) {
+        setAiResult(null);
+        setAiError(
+          isAr
+            ? "\u064a\u0644\u0632\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0623\u0648\u0644\u064b\u0627 \u0644\u062a\u0634\u063a\u064a\u0644 \u0645\u062c\u0644\u0633 \u0627\u0644\u0645\u0633\u062a\u0634\u0627\u0631\u064a\u0646 \u0627\u0644\u0630\u0643\u064a (HTTP 401)."
+            : "Authentication required to run the AI advisory council (HTTP 401)."
+        );
+        return;
+      }
+      if (!resp.ok) {
+        let detail = "";
+        try {
+          const errJson = await resp.json();
+          detail = errJson?.detail || errJson?.message || "";
+        } catch {
+          // ignore non-json error body
+        }
+        setAiResult(null);
+        setAiError(
+          detail
+            ? `${isAr ? "\u062a\u0639\u0630\u0631 \u0625\u0643\u0645\u0627\u0644 \u0637\u0644\u0628 \u0645\u062c\u0644\u0633 \u0627\u0644\u0645\u0633\u062a\u0634\u0627\u0631\u064a\u0646" : "Council request failed"} (HTTP ${resp.status}): ${detail}`
+            : `${isAr ? "\u062a\u0639\u0630\u0631 \u0625\u0643\u0645\u0627\u0644 \u0637\u0644\u0628 \u0645\u062c\u0644\u0633 \u0627\u0644\u0645\u0633\u062a\u0634\u0627\u0631\u064a\u0646" : "Council request failed"} (HTTP ${resp.status}).`
+        );
         return;
       }
       const data: MultiAgentResponse = await resp.json();
-      const activeArea = Math.max(6, areaSqm || (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm);
-      setAiResult(buildLocalCouncilFallback());
-    } catch {
-      setAiResult(buildLocalCouncilFallback());
+      setAiResult(data);
+    } catch (err) {
+      setAiResult(null);
+      setAiError(
+        err instanceof Error && err.message
+          ? err.message
+          : (isAr ? "\u062a\u0639\u0630\u0631 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u062e\u0627\u062f\u0645 \u0645\u062c\u0644\u0633 \u0627\u0644\u0645\u0633\u062a\u0634\u0627\u0631\u064a\u0646." : "Unable to reach the multi-agent council server.")
+      );
     } finally {
       setAiLoading(false);
     }
