@@ -150,63 +150,95 @@ export function BusinessSetupAndKpisSection(props: DashboardSharedProps) {
           </div>
 
           {/* Instant Deterministic KPI Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5 pt-4 border-t border-slate-200/70">
-            <div className="p-3 rounded-xl bg-[#0B2D5C]/5 border border-[#0B2D5C]/15">
-              <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "إجمالي تكلفة التأسيس" : "Total Startup Cost"}
-              </div>
-              <div className="text-lg font-black text-[#0B2D5C] dark:text-sky-400">
-                {primaryResult.totalStartupCostEgp.toLocaleString()} <span className="text-xs">EGP</span>
-              </div>
-            </div>
+          {(() => {
+            const isUnfunded = budgetEgp <= 0 || primaryResult.budgetGapEgp < 0;
+            const gapAmount = Math.max(0, -primaryResult.budgetGapEgp);
+            return (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5 pt-4 border-t border-slate-200/70">
+                  <div className="p-3 rounded-xl bg-[#0B2D5C]/5 border border-[#0B2D5C]/15">
+                    <div className="text-[11px] font-bold opacity-75">
+                      {isAr ? "\u0625\u062c\u0645\u0627\u0644\u064a \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u062a\u0623\u0633\u064a\u0633" : "Total Startup Cost"}
+                    </div>
+                    <div className="text-lg font-black text-[#0B2D5C] dark:text-sky-400">
+                      {primaryResult.totalStartupCostEgp.toLocaleString()} <span className="text-xs">EGP</span>
+                    </div>
+                  </div>
 
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-              <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "صافي الربح الشهري" : "Net Monthly Profit"}
-              </div>
-              <div
-                className={`text-lg font-black ${
-                  primaryResult.netMonthlyProfitEgp >= 0 ? "text-[#16A34A]" : "text-red-600"
-                }`}
-              >
-                {primaryResult.netMonthlyProfitEgp.toLocaleString()} <span className="text-xs">EGP</span>
-              </div>
-            </div>
+                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                    <div className="text-[11px] font-bold opacity-75">
+                      {isAr ? "\u0635\u0627\u0641\u064a \u0627\u0644\u0631\u0628\u062d \u0627\u0644\u0634\u0647\u0631\u064a (\u062a\u0634\u063a\u064a\u0644\u064a)" : "Operating Monthly Net"}
+                    </div>
+                    <div
+                      className={`text-lg font-black ${
+                        primaryResult.netMonthlyProfitEgp >= 0 ? "text-[#16A34A]" : "text-red-600"
+                      }`}
+                    >
+                      {budgetEgp <= 0 ? (
+                        <span className="text-sm text-amber-600 dark:text-amber-400">
+                          {isAr ? "\u0645\u0634\u0631\u0648\u0637 \u0628\u0627\u0644\u062a\u0645\u0648\u064a\u0644" : "Needs Funding"}
+                        </span>
+                      ) : (
+                        <>
+                          {primaryResult.netMonthlyProfitEgp.toLocaleString()} <span className="text-xs">EGP</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
 
-            <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20">
-              <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "العائد السنوي (ROI)" : "Annual ROI"}
-              </div>
-              <div className="text-lg font-black text-[#1769AA] dark:text-sky-300">
-                {primaryResult.annualRoiPercent}%
-              </div>
-            </div>
+                  <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20">
+                    <div className="text-[11px] font-bold opacity-75">
+                      {isAr ? "\u0627\u0644\u0639\u0627\u0626\u062f \u0627\u0644\u0633\u0646\u0648\u064a (ROI)" : "Annual ROI"}
+                    </div>
+                    <div className="text-lg font-black text-[#1769AA] dark:text-sky-300">
+                      {budgetEgp <= 0
+                        ? isAr
+                          ? "\u063a\u064a\u0631 \u0645\u062a\u0627\u062d (\u0631\u0623\u0633 \u0627\u0644\u0645\u0627\u0644 0)"
+                          : "N/A (0 Capital)"
+                        : `${primaryResult.annualRoiPercent}%`}
+                    </div>
+                  </div>
 
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "فترة الاسترداد" : "Payback Period"}
-              </div>
-              <div className="text-lg font-black text-amber-600 dark:text-amber-400">
-                {primaryResult.breakEvenMonths
-                  ? `${primaryResult.breakEvenMonths} ${isAr ? "شهر" : "mos"}`
-                  : isAr
-                  ? "غير محقق"
-                  : "N/A"}
-              </div>
-            </div>
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                    <div className="text-[11px] font-bold opacity-75">
+                      {isAr ? "\u0641\u062a\u0631\u0629 \u0627\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f" : "Payback Period"}
+                    </div>
+                    <div className="text-lg font-black text-amber-600 dark:text-amber-400">
+                      {budgetEgp <= 0
+                        ? isAr
+                          ? "\u063a\u064a\u0631 \u0645\u062a\u0627\u062d"
+                          : "N/A"
+                        : primaryResult.breakEvenMonths
+                        ? `${primaryResult.breakEvenMonths} ${isAr ? "\u0634\u0647\u0631" : "mos"}`
+                        : isAr
+                        ? "\u063a\u064a\u0631 \u0645\u062d\u0642\u0642"
+                        : "N/A"}
+                    </div>
+                  </div>
 
-            <div className="p-3 rounded-xl bg-slate-500/10 border border-slate-500/20">
-              <div className="text-[11px] font-bold opacity-75">
-                {isAr ? "تقييم ملاءمة الموقع" : "Location Fit Score"}
-              </div>
-              <div className="text-lg font-black text-slate-900 dark:text-white">
-                {primaryResult.locationFitScore}/100{" "}
-                <span className="text-xs px-2 py-0.5 rounded-full bg-[#16A34A] text-white">
-                  {primaryResult.verdict}
-                </span>
-              </div>
-            </div>
-          </div>
+                  <div className="p-3 rounded-xl bg-slate-500/10 border border-slate-500/20">
+                    <div className="text-[11px] font-bold opacity-75">
+                      {isAr ? "\u062a\u0642\u064a\u064a\u0645 \u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u0648\u0642\u0639" : "Location Fit Score"}
+                    </div>
+                    <div className="text-lg font-black text-slate-900 dark:text-white">
+                      {primaryResult.locationFitScore}/100{" "}
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-red-600 text-white">
+                        {primaryResult.verdict}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {isUnfunded && (
+                  <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-200">
+                    {isAr
+                      ? `\u062a\u0646\u0628\u064a\u0647 \u062a\u0645\u0648\u064a\u0644\u064a: \u0631\u0623\u0633 \u0627\u0644\u0645\u0627\u0644 \u0627\u0644\u062d\u0627\u0644\u064a (${budgetEgp.toLocaleString()} EGP) \u0644\u0627 \u064a\u063a\u0637\u064a \u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u062a\u0623\u0633\u064a\u0633 \u2014 \u064a\u0648\u062c\u062f \u0639\u062c\u0632 \u062a\u0645\u0648\u064a\u0644\u064a ${gapAmount.toLocaleString()} EGP \u0648\u0627\u0644\u0639\u0627\u0626\u062f/\u0627\u0644\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0645\u0634\u0631\u0648\u0637 \u0628\u062a\u0648\u0641\u064a\u0631 \u0627\u0644\u062a\u0645\u0648\u064a\u0644.`
+                      : `Funding warning: Current capital (${budgetEgp.toLocaleString()} EGP) does not cover startup cost ? funding gap is ${gapAmount.toLocaleString()} EGP, and ROI/payback depend on securing funding.`}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </section>
 
   </>);
