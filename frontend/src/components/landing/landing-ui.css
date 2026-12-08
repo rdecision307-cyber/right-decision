@@ -518,6 +518,10 @@
 [dir="rtl"] .rdl-whatif input[type="range"]::-webkit-slider-runnable-track {
   background: linear-gradient(to left, var(--cin-purple) var(--p), var(--track-off) var(--p));
 }
+.rdl-whatif input[type="range"]:focus,
+.rdl-whatif input[type="range"]:focus-visible {
+  outline: none;
+}
 .rdl-whatif input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 18px;
@@ -527,6 +531,7 @@
   background: #fff;
   border: 3px solid var(--cin-purple);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .rdl-whatif input[type="range"]::-moz-range-track {
   height: 6px;
