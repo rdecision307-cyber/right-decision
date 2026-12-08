@@ -203,7 +203,7 @@ export default function DashboardWorkspacePage() {
           sectorId,
           locationId: loc.id,
           budgetEgp: Math.max(10000, budgetEgp || 100000),
-          areaSqm: Math.max(6, areaSqm || selectedSector.recommendedAreaSqm),
+          areaSqm: Math.max(6, areaSqm || (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm),
           dealType,
           customStaff: staff,
           extraMonthlyExpensesEgp,
@@ -346,8 +346,8 @@ export default function DashboardWorkspacePage() {
         return;
       }
       const data: MultiAgentResponse = await resp.json();
-      const activeArea = Math.max(6, areaSqm || selectedSector.recommendedAreaSqm);
-      if (activeArea !== selectedSector.recommendedAreaSqm) {
+      const activeArea = Math.max(6, areaSqm || (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm);
+      if (activeArea !== (SECTORS.find((s) => s.id === sectorId) || SECTORS[0]).recommendedAreaSqm) {
         setAiResult(buildLocalCouncilFallback());
       } else {
         setAiResult(data);

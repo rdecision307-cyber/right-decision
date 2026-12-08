@@ -7,19 +7,6 @@ import { ThemeToggle } from "../../components/ThemeToggle";
 import { loginAccount, registerAccount } from "../../lib/decisions";
 
 export default function LoginPage() {
-  const [lang, setLang] = useState<"en" | "ar">("ar");
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("rd-lang");
-      if (saved === "en" || saved === "ar") setLang(saved);
-    } catch {}
-  }, []);
-  const isAr = lang === "ar";
-  const toggleLang = () => {
-    const next = isAr ? "en" : "ar";
-    setLang(next);
-    try { window.localStorage.setItem("rd-lang", next); } catch {}
-  };
   const router = useRouter();
   const [arabic, setArabic] = useState(false);
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -82,7 +69,7 @@ export default function LoginPage() {
             {arabic ? (
               <>ادرس مشروعك بوضوح.<br /><span>واتخذ القرار الصائب.</span></>
             ) : (
-              <>{isAr ? "قيّم مشروعك التجاري." : "Evaluate your business."}<br /><span>{isAr ? "واتخذ القرار الصائب." : "Make the right call."}</span></>
+              <>Evaluate your business.<br /><span>Make the right call.</span></>
             )}
           </h1>
           <p>
@@ -104,12 +91,12 @@ export default function LoginPage() {
           </div>
           <h2>
             {mode === "login"
-              ? arabic ? "مرحبًا بعودتك" : "{isAr ? "مرحباً بعودتك" : "Welcome back"}"
+              ? arabic ? "مرحبًا بعودتك" : "Welcome back"
               : arabic ? "إنشاء حساب رائد أعمال" : "Create your business account"}
           </h2>
           <p>
             {mode === "login"
-              ? arabic ? "سجّل الدخول للوصول إلى مشاريعك ودراساتك." : "{isAr ? "سجّل الدخول للوصول إلى مشاريعك ودراسات الجدوى." : "Sign in to access your projects and feasibility studies."}"
+              ? arabic ? "سجّل الدخول للوصول إلى مشاريعك ودراساتك." : "Sign in to access your projects and feasibility studies."
               : arabic ? "أنشئ مساحة عمل خاصة ومعزولة لمشاريعك التجارية." : "Create a private workspace isolated to your business projects."}
           </p>
 
@@ -127,7 +114,7 @@ export default function LoginPage() {
                 />
               </>
             )}
-            <label htmlFor="email">{arabic ? "البريد الإلكتروني" : "{isAr ? "البريد الإلكتروني للعمل" : "Business email"}"}</label>
+            <label htmlFor="email">{arabic ? "البريد الإلكتروني" : "Business email"}</label>
             <input id="email" name="email" type="email" placeholder="founder@business.com" required />
             <label htmlFor="password">{arabic ? "كلمة المرور" : "Password"}</label>
             <input id="password" name="password" type="password" placeholder="••••••••••" required minLength={8} />
@@ -141,7 +128,7 @@ export default function LoginPage() {
                 }}
               >
                 {mode === "login"
-                  ? arabic ? "إنشاء حساب جديد" : "{isAr ? "إنشاء حساب جديد" : "Create a new account"}"
+                  ? arabic ? "إنشاء حساب جديد" : "Create a new account"
                   : arabic ? "لديك حساب بالفعل؟ تسجيل الدخول" : "Already have an account? Sign in"}
               </button>
             </div>
