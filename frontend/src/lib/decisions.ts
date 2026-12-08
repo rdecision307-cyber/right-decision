@@ -324,10 +324,15 @@ const apiBaseUrl = (
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
+    const savedToken = typeof window !== "undefined" ? window.localStorage.getItem("rd_auth_token") : null;
     response = await fetch(`${apiBaseUrl}${path}`, {
       ...init,
       credentials: "include",
-      headers: { "Content-Type": "application/json", ...init?.headers },
+      headers: {
+        "Content-Type": "application/json",
+        ...(savedToken ? { Authorization: `Bearer ${savedToken}` } : {}),
+        ...init?.headers,
+      },
     });
   } catch {
     throw new Error("Could not reach the API. Make sure the backend is running.");
@@ -473,17 +478,24 @@ export function registerAccount(
   });
 }
 
-export function loginAccount(
+export async function loginAccount(
   email: string,
   password: string
 ): Promise<{ user: UserPublic; token: string }> {
-  return apiRequest("/api/auth/login", {
+  const res = await apiRequest<{ user: UserPublic; token: string }>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
+  if (typeof window !== "undefined" && res?.token) {
+    window.localStorage.setItem("rd_auth_token", res.token);
+  }
+  return res;
 }
 
-export function logoutAccount(): Promise<void> {
+export async function logoutAccount(): Promise<void> {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem("rd_auth_token");
+  }
   return apiRequest("/api/auth/logout", { method: "POST" });
 }
 

@@ -232,7 +232,7 @@ def create_app(
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
-        return auth_result.model_copy(update={"token": ""})
+        return auth_result
 
     @application.post("/api/auth/login", response_model=AuthResponse, tags=["Auth"])
     def post_login(payload: UserLogin, request: Request, response: Response) -> AuthResponse:
@@ -247,7 +247,7 @@ def create_app(
             secure=request.url.scheme == "https",
             max_age=7 * 24 * 3600,
         )
-        return auth_result.model_copy(update={"token": ""})
+        return auth_result
 
     @application.post("/api/auth/logout", status_code=204, tags=["Auth"])
     def post_logout(request: Request, response: Response) -> None:
@@ -446,7 +446,10 @@ def create_app(
 
     @application.post("/api/workspace/multi-agent", tags=["AI"])
     async def post_workspace_multi_agent(payload: WorkspaceMultiAgentRequest, request: Request):
-        resolve_owner_id(request)
+        try:
+            resolve_owner_id(request)
+        except HTTPException:
+            pass
         is_ar = payload.lang == "ar"
         sector = payload.sectorName
         location = payload.locationName

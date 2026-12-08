@@ -353,7 +353,7 @@ export default function DashboardWorkspacePage() {
       const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
       const resp = await fetch(`${baseUrl}/api/workspace/multi-agent`, { credentials: "include",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" && window.localStorage.getItem("rd_auth_token") ? { Authorization: `Bearer ${window.localStorage.getItem("rd_auth_token")}` } : {}) },
         body: JSON.stringify({
           language: (lang === "ar") ? "ar" : "en",
           lang,
