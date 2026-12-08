@@ -307,9 +307,16 @@ export default function DashboardWorkspacePage() {
       ],
       synthesis: isAr
         ? `التوصية التنفيذية: ${primaryResult.netMonthlyProfitEgp > 0 ? "المشروع مجدٍ مالياً (GO)" : "يُنصح بتعديل المساحة أو الموقع (OPTIMIZE)"} بصافي ربح شهري ${profit} ج.م وفترة استرداد ${beText}.`
-        : `Executive Recommendation: ${primaryResult.netMonthlyProfitEgp > 0 ? "GO ? Financially viable" : "OPTIMIZE ? Adjust area or location"} with ${profit} EGP monthly net profit and ${beText} payback.`
+        : `Executive Recommendation: ${primaryResult.netMonthlyProfitEgp > 0 ? "GO — Financially viable" : "OPTIMIZE — Adjust area or location"} with ${profit} EGP monthly net profit and ${beText} payback.`
     };
   };
+
+  useEffect(() => {
+    if (aiResult && aiResult.provider === "RightDecision Deterministic Grounded Engine") {
+      setAiResult(buildLocalCouncilFallback());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectorId, selectedLocationId, budgetEgp, areaSqm, dealType, staff, extraMonthlyExpensesEgp, isAr]);
 
   const runMultiAgentCouncil = async () => {
     setAiLoading(true);
